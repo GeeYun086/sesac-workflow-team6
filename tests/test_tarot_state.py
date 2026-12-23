@@ -21,7 +21,7 @@ class TarotStateTests(unittest.TestCase):
         self.assertEqual(state["card_spread"], [])
         self.assertEqual(state["documents"], [])
         self.assertEqual(state["tool_results"], [])
-        self.assertEqual(state["reading"], "")
+        self.assertIsNone(state["reading"])
         self.assertEqual(state["answer"], "")
         self.assertEqual(state["visited"], [])
         self.assertEqual(state["used_tools"], [])

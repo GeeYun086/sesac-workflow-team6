@@ -19,7 +19,10 @@ class TarotGraphTests(unittest.TestCase):
         """상담 입력과 대체 분류·해석·안내 기능을 준비합니다."""
         self.state = create_initial_state("현자", "진로", "무엇을 살펴볼까요?", CARD_IDS)
         self.classifier = MagicMock(return_value="in_scope")
-        self.reader = MagicMock(return_value="현재 상황을 차분히 살펴보세요.")
+        self.reader = MagicMock(return_value={
+            "past": "과거를 살펴보세요.", "present": "현재 상황을 차분히 살펴보세요.",
+            "future": "미래의 가능성을 살펴보세요.", "advice": "작은 행동을 해 보세요.",
+        })
         self.guide = MagicMock(return_value="문서에서 확인하지 못했습니다. 원문을 확인해 주세요.")
         self.graph = tarot_graph.create_tarot_graph(self.classifier, self.reader, self.guide)
 
@@ -151,6 +154,16 @@ class TarotGraphTests(unittest.TestCase):
             self.graph.invoke(self.state)
         self.guide.assert_not_called()
 
+    def test_invalid_reading_sections_are_rejected(self) -> None:
+        """네 항목이 없거나 비어 있으면 해석을 임의로 채우지 않습니다."""
+        for reading in ("자유 형식", {"past": "과거"}, {
+            "past": "과거", "present": "현재", "future": "미래", "advice": " "
+        }):
+            with self.subTest(reading=reading):
+                self.reader.return_value = reading
+                with self.assertRaisesRegex(ValueError, "형식"):
+                    self.graph.invoke(self.state)
+
     def test_lookup_error_is_not_treated_as_missing_evidence(self) -> None:
         """조회 기능의 실행 오류를 문서 밖 질문으로 바꾸지 않습니다."""
         with patch.object(tarot_graph, "get_card_context", side_effect=OSError("자료 읽기 실패")):
@@ -240,7 +253,7 @@ class TarotGraphTests(unittest.TestCase):
         self.assertEqual(result["used_tools"], ["build_spread"])
         self.assertIn("다시 선택", result["answer"])
         self.assertNotIn("차분히 살펴보세요", result["answer"])
-        self.assertEqual(result["reading"], "")
+        self.assertIsNone(result["reading"])
         self.assertEqual(result["documents"], [])
 
 

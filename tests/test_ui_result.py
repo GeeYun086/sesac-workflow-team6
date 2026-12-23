@@ -5,11 +5,10 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-from langchain_core.messages import AIMessage
 from streamlit.testing.v1 import AppTest
 
 from tarot_backend.tarot_graph import create_tarot_graph
-from tarot_backend.tarot_models import QuestionClassification, read_prompt
+from tarot_backend.tarot_models import QuestionClassification, TarotReading, read_prompt
 from tarot_backend.tarot_state import create_initial_state
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
@@ -32,7 +31,9 @@ def create_result_app() -> AppTest:
 
 def graph_result(question_type: str = "in_scope") -> dict:
     """대체 모델을 사용하는 실제 그래프의 결과를 반환합니다."""
-    graph = create_tarot_graph(lambda state: question_type, lambda state: "차분히 살펴보세요.")
+    graph = create_tarot_graph(lambda state: question_type, lambda state: {
+        "past": "과거 해석", "present": "현재 해석", "future": "미래 해석", "advice": "종합 조언 내용"
+    })
     return graph.invoke(create_initial_state("일반 모드", "일과 진로", "앞으로 무엇을 살펴볼까요?", ["the-star", "the-moon", "the-sun"]))
 
 
@@ -67,11 +68,16 @@ class UiResultTests(unittest.TestCase):
         for widget_key, prompt_path in modes:
             with self.subTest(widget_key=widget_key):
                 model = MagicMock()
-                model.with_structured_output.return_value.invoke.return_value = QuestionClassification(
+                classifier = MagicMock()
+                reader = MagicMock()
+                classifier.invoke.return_value = QuestionClassification(
                     question_type="in_scope"
                 )
-                model.invoke.return_value = AIMessage(
-                    content="과거 카드 해석\n\n현재 카드 해석\n\n미래 카드 해석\n\n종합 조언"
+                reader.invoke.return_value = TarotReading(
+                    past="과거 카드 해석", present="현재 카드 해석", future="미래 카드 해석", advice="종합 조언 내용"
+                )
+                model.with_structured_output.side_effect = lambda schema: (
+                    classifier if schema is QuestionClassification else reader
                 )
                 with patch("tarot_backend.tarot_ui_bridge.create_upstage_model", return_value=model):
                     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
@@ -87,14 +93,18 @@ class UiResultTests(unittest.TestCase):
                     app.run()
                 self.assertEqual(len(app.exception), 0)
                 self.assertEqual(len(app.error), 0)
-                messages = model.invoke.call_args.args[0]
+                messages = reader.invoke.call_args.args[0]
                 self.assertIn(read_prompt(Path(prompt_path)), messages[0].content)
                 self.assertIn("각 카드의 뜻과 상황 해석, 종합 조언", messages[0].content)
                 data = json.loads(messages[1].content)
                 self.assertEqual([doc["card_id"] for doc in data["documents"]], ["the-star", "the-moon", "the-sun"])
-                text = "\n".join(item.value for item in app.markdown)
-                for part in ("과거 카드 해석", "현재 카드 해석", "미래 카드 해석", "종합 조언"):
-                    self.assertIn(part, text)
+                self.assertEqual(
+                    [item.value for item in app.subheader][-4:], ["과거", "현재", "미래", "종합 조언"]
+                )
+                self.assertEqual(
+                    [item.value for item in app.text],
+                    ["과거 카드 해석", "현재 카드 해석", "미래 카드 해석", "종합 조언 내용"],
+                )
 
     def test_out_of_scope_displays_guidance(self) -> None:
         """범위 밖 질문은 해석 대신 안내와 실행 경로를 표시합니다."""
@@ -105,6 +115,38 @@ class UiResultTests(unittest.TestCase):
         self.assertIn("확인하지 못했습니다", text)
         self.assertIn("handle_out_of_scope", text)
         self.assertNotIn("[문단 18]", text)
+
+    def test_model_text_cannot_change_fixed_sections(self) -> None:
+        """모델이 제목 모양을 반환해도 정해진 구역과 글자 형식을 유지합니다."""
+        result = graph_result()
+        result["reading"] = {
+            "past": "# 모델이 쓴 제목", "present": "현재 해석",
+            "future": "미래 해석", "advice": "---\n종합 조언 내용",
+        }
+        with patch("tarot_ui.screens.result.run_ui_consultation", return_value=result):
+            app = create_result_app().run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertEqual([item.value for item in app.subheader][-4:], ["과거", "현재", "미래", "종합 조언"])
+        self.assertEqual(
+            [item.value for item in app.text],
+            ["# 모델이 쓴 제목", "현재 해석", "미래 해석", "---\n종합 조언 내용"],
+        )
+
+    def test_old_unstructured_session_is_recomputed(self) -> None:
+        """이전 버전의 문자열 해석은 고정 구역에 넣지 않고 다시 생성합니다."""
+        app = create_result_app()
+        app.session_state["consultation_key"] = json.dumps(
+            [app.session_state["persona"], app.session_state["category"],
+             app.session_state["question"], app.session_state["selected_cards"]],
+            ensure_ascii=False, sort_keys=True,
+        )
+        app.session_state["consultation_result"] = {"reading": "이전 자유 형식 해석"}
+        app.session_state["consultation_error"] = None
+        with patch("tarot_ui.screens.result.run_ui_consultation", return_value=graph_result()) as run:
+            app.run()
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(len(app.exception), 0)
+        self.assertEqual([item.value for item in app.subheader][-4:], ["과거", "현재", "미래", "종합 조언"])
 
     def test_previous_persona_name_is_migrated_before_result(self) -> None:
         """진행 중인 이전 세션도 결과 호출에는 새 이름을 전달합니다."""
