@@ -26,7 +26,7 @@
 - `sohyun-hue`: Streamlit 화면, 카드 선택과 페르소나 UI
 
 ### 배포 주소
-- 확인되지 않음. Streamlit Community Cloud 배포 후 주소를 기재합니다.
+- [점(占)심(心)시간](https://sesac-workflow-team6-3nchaj8ef4vebmq27yqjtv.streamlit.app/)
 
 ### 실행 방법
 1. 저장소를 내려받고 폴더로 이동한 뒤 의존성을 설치합니다. Python 3.12와 `uv`가 필요합니다.
