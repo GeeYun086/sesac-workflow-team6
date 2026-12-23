@@ -157,7 +157,10 @@ def create_tarot_graph(
                 + f" · {doc['source_url']}"
                 for doc in state["documents"]
             )
-            answer = f"[도구] 카드 배치  \n{spread}\n\n{state['reading']}\n\n근거  \n{citations}"
+            answer = (
+                f"[도구] 카드 배치  \n{spread}\n\n{state['reading']}\n\n근거  \n{citations}"
+                "\n\n타로 해석은 재미와 자기 성찰을 위한 참고이며, 미래를 확정하지 않습니다. 맹신하지 말고 스스로 판단해 주세요."
+            )
         return {"answer": answer, "visited": state["visited"] + ["write_response"]}
 
     graph = StateGraph(TarotState)

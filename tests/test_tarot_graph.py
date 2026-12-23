@@ -34,10 +34,21 @@ class TarotGraphTests(unittest.TestCase):
         self.assertEqual([card["card_id"] for card in result["card_spread"]], CARD_IDS)
         self.assertEqual([doc["card_id"] for doc in result["documents"]], CARD_IDS)
         self.assertIn("[도구]", result["answer"])
+        self.assertIn("미래를 확정하지 않습니다", result["answer"])
+        self.assertIn("맹신하지 말고", result["answer"])
         for number in (18, 19, 20):
             self.assertIn(f"[문단 {number}]", result["answer"])
         self.assertIn("https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/", result["answer"])
         self.guide.assert_not_called()
+
+    def test_future_question_reaches_card_reading_when_classified_in_scope(self) -> None:
+        """미래 질문이 상담 가능으로 분류되면 카드 근거와 주의 문구를 함께 반환합니다."""
+        self.state["question"] = "내년에 연애하니?"
+        result = self.graph.invoke(self.state)
+        self.assertIn("search_card_meaning", result["visited"])
+        self.assertIn("generate_reading", result["visited"])
+        self.assertIn("미래를 확정하지 않습니다", result["answer"])
+        self.reader.assert_called_once()
 
     def test_out_of_scope_skips_cards_and_reading(self) -> None:
         """문서 밖 질문은 카드 배치 없이 안내로 이동합니다."""
