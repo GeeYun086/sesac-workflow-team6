@@ -64,6 +64,7 @@
   <path d="M735 367 V420" class="flow"/><text x="746" y="402" class="label">범위 밖</text>
   <path d="M1107 367 V396 H930 V420" class="flow"/><text x="1014" y="389" class="label center">근거 부족</text>
   <path d="M1005 460 H1100" class="flow"/><path d="M1302 367 V420" class="flow"/>
+  <path d="M922 292 V278 H1405 V400 H1350 V420" class="flow"/><text x="1075" y="273" class="label center">카드 수 오류 · 중복 → 재선택 안내</text>
   <path d="M575 360 H625" class="flow"/><text x="600" y="343" class="label center">입력</text>
   <path d="M625 465 H575" class="flow"/><text x="600" y="490" class="label center">답변</text>
 
