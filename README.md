@@ -39,7 +39,7 @@
 
 2. 저장소 최상위 `.env`에 발급받은 키를 `UPSTAGE_API_KEY` 이름으로 설정합니다. 선택적으로 `UPSTAGE_CHAT_MODEL`을 지정할 수 있으며, 지정하지 않으면 `solar-pro4`를 사용합니다. 배포 시에는 같은 이름을 Streamlit Secrets의 최상위 항목으로 설정합니다.
 
-3. 문서 적재 명령은 필요하지 않습니다. 앱이 저장소의 `data/major_arcana_waite_upright.json`과 `data/docs/major_arcana.md`를 직접 읽습니다. `tarot_backend/ingest_tarot.py`는 과거 벡터 DB 적재용 코드이며 현재 앱에서는 실행하지 않습니다.
+3. 문서 적재 명령은 필요하지 않습니다. 앱이 저장소의 `data/major_arcana_waite_upright.json`과 `data/docs/major_arcana.md`를 직접 읽습니다. 선택적으로 `uv run python -m tarot_backend.ingest_tarot`을 실행하면 현재 카드 22장과 근거 문단을 로컬에서 검증합니다.
 
 4. 앱을 실행하고 표시된 로컬 주소를 브라우저에서 엽니다.
 

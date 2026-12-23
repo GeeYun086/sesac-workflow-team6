@@ -9,9 +9,9 @@
 - 핵심 기능 2: AI가 카드별 해설을 찾아 과거의 경험, 현재 살펴볼 점, 앞으로 가능한 선택을 설명하고 오늘 해 볼 행동 한 가지를 제안한다.
 
 ## 2. 문서
-- 이름: A. E. Waite, The Pictorial Key to the Tarot, 제3부 §2 「The Greater Arcana and Their Divinatory Meanings」
+- 이름: A. E. Waite, The Pictorial Key to the Tarot, 제3부 §3 「The Greater Arcana and Their Divinatory Meanings」
 - 출처 주소: https://www.theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/
-- 수집 방법: 원문에서 22장의 정·역방향 의미를 대조해 한국어로 요약한다. 카드명과 방향별로 한 문단씩 총 44개 문단을 작성해 data/docs/major_arcana.md에 저장한다. 검색할 때 카드명, 방향, 문단 번호로 근거를 확인할 수 있게 한다.
+- 수집 방법: 원문에서 22장의 정방향 의미를 대조해 한국어로 요약한다. 카드별 한 문단씩 총 22개 문단을 `data/docs/major_arcana.md`에 저장한다. 조회할 때 카드 ID, 정방향 여부, 문단 번호로 근거를 확인한다.
 - 수집일: 12월 23일
 
 ## 3. 질문 유형
@@ -105,7 +105,7 @@ flowchart LR
 | 이름 | 맡은 기능 | 브랜치 이름 | 만드는 파일 |
 |---|---|---|---|
 | 박태원 | 타로 상담 마스터·페르소나 프롬프트 작성, 평가 질문 50개와 시연 점검 기준 정리 | `docs/tarot-master-prompt`<br>`docs/tarot-evaluation`<br>`docs/tarot-persona-prompts` (진행 중) | `prompts/tarot_master_prompt_v3.md`<br>`docs/tarot_eval_50_v3.md`, `check_log.md`<br>`prompts/general.md`, `prompts/park.md`, `prompts/yoo.md` (진행 중) |
-| 정지윤 | 카드 데이터와 해설 조회, 카드 배치 도구, 상담 그래프·모델·화면 연결, 구조도와 팀 작업 규칙 | `docs/team-guidelines`<br>`feat/tarot-card-data`, `feat/tarot-rag-documents`, `feat/local-card-lookup`<br>`docs/system-architecture`, `docs/agent-graph`, `fix/diagram-labels`<br>`feat/tarot-graph-state`, `feat/tarot-agent-workflow`<br>`feat/ui-card-context`, `feat/tarot-graph-ui`, `feat/backend-organization` | `data/major_arcana_ko.json`, `data/major_arcana_waite_upright.json`, `data/docs/`, `data/tarot_ingest_guide.md`<br>`tarot_backend/` (카드 조회·배치·그래프·모델·화면 연결 및 이전 적재 코드)<br>`tarot_ui/screens/result.py`<br>`prompts/classify_question.md`, `prompts/generate_reading.md`, `prompts/persona_*.md`<br>`docs/system_architecture.*`, `docs/agent_graph.*`, `docs/graph_state.md`, `design.md`, `AGENTS.md`, `tests/` |
+| 정지윤 | 카드 데이터와 해설 조회, 카드 배치 도구, 상담 그래프·모델·화면 연결, 구조도와 팀 작업 규칙 | `docs/team-guidelines`<br>`feat/tarot-card-data`, `feat/tarot-rag-documents`, `feat/local-card-lookup`<br>`docs/system-architecture`, `docs/agent-graph`, `fix/diagram-labels`<br>`feat/tarot-graph-state`, `feat/tarot-agent-workflow`<br>`feat/ui-card-context`, `feat/tarot-graph-ui`, `feat/backend-organization` | `data/major_arcana_ko.json`, `data/major_arcana_waite_upright.json`, `data/docs/`, `data/tarot_ingest_guide.md`<br>`tarot_backend/` (카드 자료 검증·조회·배치·그래프·모델·화면 연결)<br>`tarot_ui/screens/result.py`<br>`prompts/classify_question.md`, `prompts/generate_reading.md`, `prompts/persona_*.md`<br>`docs/system_architecture.*`, `docs/agent_graph.*`, `docs/graph_state.md`, `design.md`, `AGENTS.md`, `tests/` |
 | 전소현 | Streamlit 화면과 카드 선택·페르소나 UI 구현, 서비스 기획·페르소나 설계 | `feature/tarot-ui`, `feature/tarot-ui-update`, `feature/tarot-ui-update2`<br>`fix/card-selection-click`, `fix/persona-hover-match` | `app.py`, `tarot_ui/screens/`, `tarot_ui/deck.py`, `tarot_ui/state.py`<br>`tarot_ui/assets/`, `tarot_ui/components/card_fan/index.html`<br>`design.md`, `AGENTS.md` |
 
 브랜치와 파일은 GitHub PR 및 커밋에서 확인한 주요 작업 기준이다. 진행 중으로 표시한 브랜치는 아직 main에 머지되지 않았다. 공유 파일은 여러 팀원이 함께 수정했다.
