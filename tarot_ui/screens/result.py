@@ -1,11 +1,108 @@
 """타로 해석 결과 화면입니다."""
 import json
+from pathlib import Path
 
 import streamlit as st
 from tarot_ui.deck import card_image, shuffle_deck
 from tarot_ui.state import navigate, reset
 from tarot_backend.tarot_tools import CardSelectionError
 from tarot_backend.tarot_ui_bridge import GENERAL_PERSONA, run_ui_consultation
+
+
+@st.dialog("타로 경험은 어떠셨나요? ✦")
+def show_feedback() -> None:
+    """저장 기능을 연결하기 전 피드백 입력 화면을 보여줍니다."""
+    image_path = Path(__file__).resolve().parents[1] / "assets" / "feedback_cat.png"
+    st.markdown(
+        """<style>
+        [data-testid="stDialog"] [role="dialog"] {
+            background: #1c1535;
+            color: #f5f0e8;
+            border: 1px solid #8055d9;
+        }
+        [data-testid="stDialog"] h2,
+        [data-testid="stDialog"] p,
+        [data-testid="stDialog"] label,
+        [data-testid="stDialog"] button { color: #f5f0e8; }
+        [data-testid="stDialog"] [data-testid="stForm"] {
+            background: #17112d;
+            border: 1px solid #8055d980;
+        }
+        [data-testid="stDialog"] [data-testid="stAlertContainer"] {
+            background: #302354;
+            border: 1px solid #8055d980;
+        }
+        [data-testid="stDialog"] [data-testid="stMultiSelect"] [role="group"],
+        [data-testid="stDialog"] textarea {
+            background: #0d0b1a;
+            color: #f5f0e8;
+            border-color: #8055d9;
+        }
+        [data-testid="stDialog"] [data-testid="stMultiSelect"] input {
+            color: #f5f0e8;
+        }
+        [data-testid="stDialog"] [data-testid="stMultiSelect"] input::placeholder {
+            color: #b8aecf;
+            opacity: 1;
+        }
+        [data-testid="stDialog"] [data-testid="stFormSubmitButton"] button {
+            background: #8055d9;
+            border-color: #8055d9;
+            color: #f5f0e8;
+        }
+        [data-testid="stDialog"] .feedback_bubble {
+            position: relative;
+            padding: 0.9rem 0.65rem;
+            background: #4b3479;
+            border: 1px solid #a985ec;
+            border-radius: 16px;
+            color: #f5f0e8;
+            line-height: 1.6;
+            font-size: clamp(0.62rem, 1.7vw, 0.85rem);
+            white-space: nowrap;
+        }
+        [data-testid="stDialog"] .feedback_bubble::after {
+            content: "";
+            position: absolute;
+            right: -9px;
+            top: 50%;
+            width: 16px;
+            height: 16px;
+            background: #4b3479;
+            border-top: 1px solid #a985ec;
+            border-right: 1px solid #a985ec;
+            transform: translateY(-50%) rotate(45deg);
+        }
+        </style>""",
+        unsafe_allow_html=True,
+    )
+    message, cat = st.columns([3, 1], vertical_alignment="center")
+    with message:
+        st.markdown(
+            '<div class="feedback_bubble">더 나은 서비스를 위해 피드백을 남겨주세요!</div>',
+            unsafe_allow_html=True,
+        )
+    with cat:
+        st.image(str(image_path), width="stretch")
+    st.info("피드백 화면 미리보기입니다. 입력한 내용은 아직 저장되거나 전달되지 않습니다.")
+    with st.form("feedback_form"):
+        rating = st.radio("전체 만족도", [1, 2, 3, 4, 5], index=None, horizontal=True, format_func=lambda score: f"{score}점")
+        st.multiselect(
+            "개선이 필요한 부분 (선택, 복수 선택 가능)",
+            ["카드 해석", "고민과의 관련성", "조언의 실용성", "말투", "답변 길이", "기타"],
+            placeholder="항목을 선택해 주세요",
+        )
+        st.text_area(
+            "추가 의견 (선택)",
+            max_chars=300,
+            placeholder="개인정보나 고민 내용은 적지 말아 주세요.",
+        )
+        submitted = st.form_submit_button("제출", use_container_width=True)
+    if submitted:
+        if rating is None:
+            st.warning("만족도 점수를 선택해 주세요.")
+        else:
+            st.success("피드백을 작성해 주셔서 감사합니다! 현재는 저장되지 않는 미리보기입니다.")
 
 
 def clear_consultation() -> None:
@@ -66,15 +163,18 @@ def render() -> None:
     with st.expander("처리 정보"):
         st.write("지난 노드: " + (" → ".join(result["visited"]) or "없음"))
         st.write("호출한 도구: " + (", ".join(result["used_tools"]) or "없음"))
-    left, right = st.columns(2)
+    left, middle, right = st.columns(3)
     with left:
         if st.button("다시 뽑기", type="primary", use_container_width=True):
             clear_consultation()
             st.session_state.selected_cards = []
             st.session_state.deck = shuffle_deck()
             navigate("cards")
-    with right:
+    with middle:
         if st.button("처음으로", use_container_width=True):
             clear_consultation()
             reset()
             navigate("home")
+    with right:
+        if st.button("피드백 남기기", use_container_width=True):
+            show_feedback()
