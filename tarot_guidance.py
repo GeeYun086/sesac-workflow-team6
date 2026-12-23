@@ -6,6 +6,14 @@ from search_tarot import CARD_DATA_PATH
 from tarot_state import TarotState
 
 
+def guide_missing_card() -> str:
+    """카드 해설이 없을 때 실제 자료 원문을 확인하도록 안내합니다."""
+    source = json.loads(CARD_DATA_PATH.read_text(encoding="utf-8"))["source"]["url"]
+    if not isinstance(source, str) or not source.startswith("https://"):
+        raise ValueError("카드 자료의 원문 출처를 확인할 수 없습니다.")
+    return f"선택한 카드의 해설을 문서에서 찾지 못했습니다. 카드 자료 원문을 확인해 주세요: {source}"
+
+
 def guide_out_of_scope(state: TarotState) -> str:
     """문서에서 확인하지 못한 이유에 맞는 확인처를 반환합니다."""
     if state["question_type"] == "out_of_scope":
@@ -20,8 +28,5 @@ def guide_out_of_scope(state: TarotState) -> str:
     if state["question_type"] == "in_scope" and (
         len(documents) != 3 or any(doc["status"] != "found" for doc in documents)
     ):
-        source = json.loads(CARD_DATA_PATH.read_text(encoding="utf-8"))["source"]["url"]
-        if not isinstance(source, str) or not source.startswith("https://"):
-            raise ValueError("카드 자료의 원문 출처를 확인할 수 없습니다.")
-        return f"선택한 카드의 해설을 문서에서 찾지 못했습니다. 카드 자료 원문을 확인해 주세요: {source}"
+        return guide_missing_card()
     raise ValueError("문서 밖 질문이나 카드 자료 누락이 아닙니다.")
