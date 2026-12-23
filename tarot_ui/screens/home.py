@@ -22,6 +22,14 @@ def render() -> None:
         [data-testid="stPopoverBody"]:has(.persona-options) p {
             color: #666666 !important;
         }
+        .st-key-persona_menu [data-testid="stCaptionContainer"] {
+            opacity: 1 !important;
+        }
+        .st-key-persona_menu [data-testid="stCaptionContainer"] p {
+            color: #ffe3a1 !important;
+            font-size: 0.95rem !important;
+            font-weight: 700;
+        }
         [data-testid="stPopoverBody"]:has(.persona-options) .stButton button {
             background: #fff9df;
             border-color: #e4d9a8;
@@ -34,6 +42,11 @@ def render() -> None:
         [data-testid="stPopoverBody"]:has(.persona-options) .stButton button:hover {
             border-color: #b5a56c;
             color: #555555;
+        }
+        [data-testid="stPopoverBody"]:has(.persona-options) .stButton button[kind="primary"] {
+            background: #e7d483;
+            border-color: #756125;
+            color: #3d351d;
         }
         [data-testid="stPopoverBody"]:has(.persona-options) [data-testid="stColumn"] {
             overflow: visible;
@@ -59,6 +72,7 @@ def render() -> None:
     with st.container(key="persona_menu"):
         _, mode_column = st.columns([3, 2])
         with mode_column:
+            selected_name = "일반 모드" if st.session_state.persona == "일반 모드" else None
             with st.popover("페르소나 선택하기", use_container_width=True):
                 st.markdown('<span class="persona-options"></span>', unsafe_allow_html=True)
                 left, right = st.columns(2, gap="small", wrap=False)
@@ -66,6 +80,9 @@ def render() -> None:
                     (left, "노홍철", "유재석", "yoo", "noh_hong_chul.png"),
                     (right, "박명수", "박명수", "park", "park_myung_soo.png"),
                 ):
+                    selected = st.session_state.persona == persona
+                    if selected:
+                        selected_name = name
                     with column:
                         image_data = base64.b64encode((ASSETS / image_name).read_bytes()).decode("ascii")
                         st.markdown(
@@ -73,12 +90,16 @@ def render() -> None:
                             f'alt="{name}"></div>',
                             unsafe_allow_html=True,
                         )
-                        if st.button(name, key=f"persona_{key}", use_container_width=True):
+                        label = f"✓ {name}" if selected else name
+                        if st.button(label, key=f"persona_{key}", type="primary" if selected else "secondary", use_container_width=True):
                             st.session_state.persona = persona
                             st.rerun()
-                if st.button("일반 모드", key="persona_normal", use_container_width=True):
+                normal_selected = st.session_state.persona == "일반 모드"
+                normal_label = "✓ 일반 모드" if normal_selected else "일반 모드"
+                if st.button(normal_label, key="persona_normal", type="primary" if normal_selected else "secondary", use_container_width=True):
                     st.session_state.persona = "일반 모드"
                     st.rerun()
+            st.caption(f"현재 선택: {selected_name or '선택 정보 확인 필요'}")
     st.markdown('<div class="hero"><div class="moon">☾</div><h1>점(占)심(心)시간</h1><p>내 마음을 점쳐 보는 시간</p></div>', unsafe_allow_html=True)
     _, center, _ = st.columns([1, 1, 1])
     with center:
