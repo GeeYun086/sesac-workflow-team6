@@ -35,6 +35,9 @@ def render() -> None:
             border-color: #b5a56c;
             color: #555555;
         }
+        [data-testid="stPopoverBody"]:has(.persona-options) [data-testid="stColumn"] {
+            overflow: visible;
+        }
         .persona-photo {
             position: relative;
             width: 100%;
