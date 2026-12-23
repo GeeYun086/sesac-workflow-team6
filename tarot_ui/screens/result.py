@@ -11,7 +11,7 @@ from tarot_backend.tarot_tools import CardSelectionError
 from tarot_backend.tarot_ui_bridge import GENERAL_PERSONA, run_ui_consultation
 
 
-def split_reading(reading: str) -> dict[str, str] | None:
+def split_reading(reading: str, future_card: str | None = None) -> dict[str, str] | None:
     """도입 문장과 카드별 해석, 구분 가능한 종합 조언을 나눕니다."""
     pattern = re.compile(
         r"^[ \t]*(?:#{1,6}[ \t]*)?(?:\d+[.)][ \t]*)?"
@@ -21,34 +21,76 @@ def split_reading(reading: str) -> dict[str, str] | None:
     )
     matches = list(pattern.finditer(reading))
     titles = [re.sub(r"\s+", "", match.group("title")) for match in matches]
-    if titles not in (["과거", "현재", "미래"], ["과거", "현재", "미래", "종합조언"], ["과거", "현재", "미래", "종합해석"]):
-        return None
-    sections = {"도입": reading[:matches[0].start()].strip()}
-    for index, match in enumerate(matches):
-        name = "종합조언" if index == 3 else titles[index]
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(reading)
-        content = reading[match.end():end].strip()
-        if match.group("bold") and match.group(0).count("**") == 1:
+    expected = (["과거", "현재", "미래"], ["과거", "현재", "미래", "종합조언"], ["과거", "현재", "미래", "종합해석"])
+    items: list[tuple[str, int, int, bool]] = []
+    if titles in expected:
+        items = [
+            (title, match.start(), match.end(), bool(match.group("bold") and match.group(0).count("**") == 1))
+            for title, match in zip(titles, matches, strict=True)
+        ]
+    else:
+        natural_pattern = re.compile(
+            r"^[ \t]*(?:\*\*)?(과거|현재|미래)(?=(?:는|에는|에|에서|로|를|의|부터|가)(?:\s|[가-힣]))",
+            re.MULTILINE,
+        )
+        natural = list(natural_pattern.finditer(reading))
+        if [match.group(1) for match in natural] != ["과거", "현재", "미래"]:
+            return None
+        items = [(match.group(1), match.start(), match.start(), False) for match in natural]
+        advice_titles = [
+            match for match in matches
+            if re.sub(r"\s+", "", match.group("title")) in ("종합조언", "종합해석")
+            and match.start() > natural[-1].start()
+        ]
+        if len(advice_titles) > 1:
+            return None
+        if advice_titles:
+            match = advice_titles[0]
+            items.append(("종합조언", match.start(), match.end(), False))
+    sections = {"도입": reading[:items[0][1]].strip()}
+    for index, (title, start, content_start, open_bold) in enumerate(items):
+        name = "종합조언" if index == 3 else title
+        end = items[index + 1][1] if index + 1 < len(items) else len(reading)
+        content = reading[content_start:end].strip()
+        if open_bold:
             content = "**" + content
         sections[name] = content
     if not all(sections[name] for name in ("과거", "현재", "미래")):
         return None
-    if len(matches) == 3:
-        advice = re.search(r"(?m)^[ \t]*(?:종합하면|종합적으로|전체적으로|종합해\s*보면)", sections["미래"])
-        if advice and sections["미래"][:advice.start()].strip():
-            sections["종합조언"] = sections["미래"][advice.start():].strip()
-            sections["미래"] = sections["미래"][:advice.start()].strip()
+    future = sections["미래"]
+    for separator in re.finditer(r"\n[ \t]*\n", future):
+        first_part = future[:separator.start()].strip()
+        remainder = future[separator.end():].strip()
+        if first_part == future_card or re.fullmatch(r"\*\*[^\n*]+\*\*", first_part):
+            continue
+        if first_part and remainder:
+            sections["미래"] = first_part
+            sections["종합조언"] = "\n\n".join(
+                part for part in (remainder, sections.get("종합조언", "")) if part
+            )
+            break
+    if "종합조언" not in sections:
+        advice = re.search(r"(?m)^[ \t]*(?:종합하면|종합적으로|전체적으로|종합해\s*보면)", future)
+        if advice and future[:advice.start()].strip():
+            sections["종합조언"] = future[advice.start():].strip()
+            sections["미래"] = future[:advice.start()].strip()
     return sections
+
+
+def normalize_reading_format(text: str) -> str:
+    """모델이 넣은 제목 크기와 구분선을 공통 화면에 맞춥니다."""
+    text = re.sub(r"(?m)^[ \t]*#{1,6}[ \t]+", "", text)
+    return re.sub(r"(?m)^[ \t]*(?:-{3,}|\*{3,}|_{3,})[ \t]*$", "", text).strip()
 
 
 def render_reading(result: dict, selected_cards: list[dict]) -> None:
     """카드별 해석과 종합 조언을 구분해 표시합니다."""
     reading = result.get("reading", "")
-    sections = split_reading(reading)
     spread = result.get("card_spread", [])
+    sections = split_reading(reading, spread[2]["name_ko"] if len(spread) == 3 else None)
     if sections and len(spread) == 3:
         if sections["도입"]:
-            st.markdown(sections["도입"])
+            st.markdown(normalize_reading_format(sections["도입"]))
         for position, card in zip(("과거", "현재", "미래"), spread, strict=True):
             st.subheader(position)
             st.markdown(f"**{card['name_ko']} (정방향)**")
@@ -56,15 +98,15 @@ def render_reading(result: dict, selected_cards: list[dict]) -> None:
             without_repeated_title = re.sub(
                 rf"^\*\*{re.escape(card['name_ko'])}\*\*[ \t]*", "", content, count=1
             )
-            st.markdown(without_repeated_title if without_repeated_title.strip() else content)
+            st.markdown(normalize_reading_format(without_repeated_title if without_repeated_title.strip() else content))
         if sections.get("종합조언"):
             st.divider()
             st.subheader("종합 조언")
-            st.markdown(sections["종합조언"])
+            st.markdown(normalize_reading_format(sections["종합조언"]))
     else:
         for position, card in zip(("과거", "현재", "미래"), selected_cards, strict=True):
             st.markdown(f"**{position}: {card['name']} ({card['orientation']})**")
-        st.markdown(reading)
+        st.markdown(normalize_reading_format(reading))
     st.caption(result["answer"].rsplit("\n\n", 1)[-1])
 
 
