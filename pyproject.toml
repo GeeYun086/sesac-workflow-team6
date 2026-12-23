@@ -19,5 +19,5 @@ dependencies = [
     "langchain-typesafe>=0.1.0",
     # 화면과 배포
     "streamlit>=1.67",
-    "supabase",
+    "supabase==2.34.3",
 ]

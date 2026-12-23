@@ -1344,7 +1344,7 @@ requires-dist = [
     { name = "pypdf", specifier = ">=5.0" },
     { name = "python-dotenv", specifier = ">=1.0" },
     { name = "streamlit", specifier = ">=1.67" },
-    { name = "supabase" },
+    { name = "supabase", specifier = "==2.34.3" },
 ]
 
 [[package]]
