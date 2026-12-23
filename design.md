@@ -46,7 +46,7 @@
 
 ## 6. 전체 시스템 구조도
 
-아래 구조도는 현재 브랜치의 연결 상태를 나타낸다. Streamlit Community Cloud는 배포 대상이며 실제 배포 완료 여부는 별도로 확인한다.
+아래 구조도는 현재 메인 구현의 연결 상태를 나타낸다. 앱은 [Streamlit Community Cloud](https://sesac-workflow-team6-3nchaj8ef4vebmq27yqjtv.streamlit.app/)에 배포되어 있다. 열린 PR의 변경 사항은 메인에 머지되어 배포되기 전까지 배포 앱과 다를 수 있다.
 
 ```mermaid
 flowchart LR
@@ -65,7 +65,9 @@ flowchart LR
 ```
 
 - 카드 해설은 벡터 DB나 임베딩 없이 카드 ID로 로컬 자료에서 조회한다. 카드 자료는 웨이트 원문의 정방향 해설을 요약한 22개 문단이다.
-- 현재 모델에는 `prompts/classify_question.md`, `prompts/generate_reading.md`와 선택한 말투 파일을 전달한다. main에 추가된 `prompts/tarot_master_prompt_v3.md`는 별도 설계 문서이며 현재 실행 경로에서 읽지 않는다. 출력 계약을 맞춘 뒤 연결해야 한다.
+- 현재 모델에는 `prompts/classify_question.md`, `prompts/generate_reading.md`와 선택한 말투 파일을 전달한다. 기본 모델은 `solar-pro4`이며 환경 변수로 변경할 수 있다. `prompts/tarot_master_prompt_v3.md`는 별도 설계 문서로 현재 실행 경로에서 읽지 않는다.
+- 화면의 긍정형 선택 표시는 노홍철이지만 현재 메인에서는 내부 값과 `AGENTS.md` 표가 유재석으로 연결된다. 이름을 일치시키는 변경은 PR #33에서 검토 중이며 음성 기능은 아직 구현되지 않았다. 말투 지침 보완은 PR #32에서 검토 중이다.
+- [시연 기록](check_log.md)에는 최초 실행과 말투 지침 보완 후 실행을 각각 기록한다. 두 실행은 카드 ID를 고정한 그래프 검증이며 6건 전체의 UI 시연은 아니다. 생성 결과의 말투·분량은 매번 달라질 수 있다.
 - 기존 참고 그림: [전체 시스템 구조도](docs/system_architecture.png). 그림의 '연결은 별도 구현'이라는 안내는 작성 당시 기준이며, 이 브랜치에서 화면과 그래프를 연결했다.
 
 ## 7. 에이전트 그래프 설계
@@ -104,8 +106,8 @@ flowchart LR
 
 | 이름 | 맡은 기능 | 브랜치 이름 | 만드는 파일 |
 |---|---|---|---|
-| 박태원 | 타로 상담 마스터·페르소나 프롬프트 작성, 평가 질문 50개와 시연 점검 기준 정리 | `docs/tarot-master-prompt`<br>`docs/tarot-evaluation`<br>`docs/tarot-persona-prompts` (진행 중) | `prompts/tarot_master_prompt_v3.md`<br>`docs/tarot_eval_50_v3.md`, `check_log.md`<br>`prompts/general.md`, `prompts/park.md`, `prompts/yoo.md` (진행 중) |
-| 정지윤 | 카드 데이터와 해설 조회, 카드 배치 도구, 상담 그래프·모델·화면 연결, 구조도와 팀 작업 규칙 | `docs/team-guidelines`<br>`feat/tarot-card-data`, `feat/tarot-rag-documents`, `feat/local-card-lookup`<br>`docs/system-architecture`, `docs/agent-graph`, `fix/diagram-labels`<br>`feat/tarot-graph-state`, `feat/tarot-agent-workflow`<br>`feat/ui-card-context`, `feat/tarot-graph-ui`, `feat/backend-organization` | `data/major_arcana_ko.json`, `data/major_arcana_waite_upright.json`, `data/docs/`, `data/tarot_ingest_guide.md`<br>`tarot_backend/` (카드 자료 검증·조회·배치·그래프·모델·화면 연결)<br>`tarot_ui/screens/result.py`<br>`prompts/classify_question.md`, `prompts/generate_reading.md`, `prompts/persona_*.md`<br>`docs/system_architecture.*`, `docs/agent_graph.*`, `docs/graph_state.md`, `design.md`, `AGENTS.md`, `tests/` |
-| 전소현 | Streamlit 화면과 카드 선택·페르소나 UI 구현, 서비스 기획·페르소나 설계 | `feature/tarot-ui`, `feature/tarot-ui-update`, `feature/tarot-ui-update2`<br>`fix/card-selection-click`, `fix/persona-hover-match` | `app.py`, `tarot_ui/screens/`, `tarot_ui/deck.py`, `tarot_ui/state.py`<br>`tarot_ui/assets/`, `tarot_ui/components/card_fan/index.html`<br>`design.md`, `AGENTS.md` |
+| 박태원 (`TaeTaeWon2`) | 타로 상담 마스터 프롬프트, 질문 분류·상담 및 페르소나 말투 지침, 평가 질문 50개와 시연 점검 기준 작성 | `docs/tarot-master-prompt`, `docs/tarot-evaluation`, `docs/tarot-persona-styles`<br>`docs/tarot-persona-prompts` (PR #18, 진행 중) | `prompts/tarot_master_prompt_v3.md`<br>`prompts/classify_question.md`, `prompts/generate_reading.md`, `prompts/persona_general.md`, `prompts/persona_direct.md`, `prompts/persona_warm.md`<br>`docs/tarot_eval_50_v3.md`, `check_log.md`<br>`prompts/general.md`, `prompts/park.md`, `prompts/yoo.md` (PR #18, 진행 중) |
+| 정지윤 (`GeeYun086`) | 카드 자료와 해설 조회, 배치 도구, 상담 그래프·모델·화면 연결, 구조도·팀 규칙, 코드 리뷰 수정과 시연 검증 | `docs/team-guidelines`, `feat/tarot-card-data`, `feat/tarot-rag-documents`, `feat/local-card-lookup`<br>`docs/system-architecture`, `docs/agent-graph`, `fix/diagram-labels`, `feat/tarot-graph-state`, `feat/tarot-agent-workflow`<br>`feat/ui-card-context`, `feat/tarot-graph-ui`, `feat/backend-organization`, `fix/review-findings`<br>`feat/persona-reading`, `feat/persona-selection-indicator`, `fix/direct-persona-response`<br>`docs/demo-validation` (PR #30), `fix/persona-response-quality` (PR #32), `fix/persona-name-alignment` (PR #33), `docs/align-project-status` (PR #34): 진행 중 | `data/major_arcana_ko.json`, `data/major_arcana_waite_upright.json`, `data/docs/`, `data/tarot_ingest_guide.md`<br>`tarot_backend/`, `tarot_ui/screens/result.py`<br>`prompts/classify_question.md`, `prompts/generate_reading.md`, `prompts/persona_*.md`<br>`docs/system_architecture.*`, `docs/agent_graph.*`, `docs/graph_state.md`, `design.md`, `AGENTS.md`, `README.md`, `tests/`<br>`check_log.md` (PR #30·#34, 진행 중) |
+| 전소현 (`sohyun-hue`) | Streamlit 화면과 카드 선택·페르소나 UI, 카드 선택 오류·표시 효과 수정, 서비스 기획과 발표 자료 | `feature/tarot-ui`, `feature/tarot-ui-update`, `feature/tarot-ui-update2`<br>`fix/card-selection-click`, `fix/persona-hover-match`, `fix/card-bottom-glow`, `fix/persona-name-photo`<br>`docs/presentation` (PR #31, 진행 중) | `app.py`, `tarot_ui/screens/`, `tarot_ui/deck.py`, `tarot_ui/state.py`<br>`tarot_ui/assets/`, `tarot_ui/components/card_fan/index.html`<br>`design.md`, `AGENTS.md`<br>`presentation/index.html` (PR #31, 진행 중) |
 
-브랜치와 파일은 GitHub PR 및 커밋에서 확인한 주요 작업 기준이다. 진행 중으로 표시한 브랜치는 아직 main에 머지되지 않았다. 공유 파일은 여러 팀원이 함께 수정했다.
+브랜치와 파일은 2026-12-23 GitHub PR 및 커밋에서 확인한 주요 작업 기준이다. 진행 중으로 표시한 PR은 확인 시점에 main에 머지되지 않았다. 같은 파일을 여러 팀원이 함께 만들거나 수정한 경우 각 행에 표시했다. PR #30의 시연 기록은 PR #34에도 포함되어 있다.
