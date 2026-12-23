@@ -104,6 +104,8 @@ flowchart LR
 
 | 이름 | 맡은 기능 | 브랜치 이름 | 만드는 파일 |
 |---|---|---|---|
-| 박태원 | | | |
-| 정지윤 | | | |
-| 전소현 | | | |
+| 박태원 | 타로 상담 마스터·페르소나 프롬프트 작성, 평가 질문 50개와 시연 점검 기준 정리 | `docs/tarot-master-prompt`<br>`docs/tarot-evaluation`<br>`docs/tarot-persona-prompts` (진행 중) | `prompts/tarot_master_prompt_v3.md`<br>`docs/tarot_eval_50_v3.md`, `check_log.md`<br>`prompts/general.md`, `prompts/park.md`, `prompts/yoo.md` (진행 중) |
+| 정지윤 | 카드 데이터와 해설 조회, 카드 배치 도구, 상담 그래프·모델·화면 연결, 구조도와 팀 작업 규칙 | `docs/team-guidelines`<br>`feat/tarot-card-data`, `feat/tarot-rag-documents`, `feat/local-card-lookup`<br>`docs/system-architecture`, `docs/agent-graph`, `fix/diagram-labels`<br>`feat/tarot-graph-state`, `feat/tarot-agent-workflow`<br>`feat/ui-card-context`, `feat/tarot-graph-ui` | `data/major_arcana_ko.json`, `data/major_arcana_waite_upright.json`, `data/docs/`, `data/tarot_ingest_guide.md`<br>`ingest_tarot.py`, `search_tarot.py`, `tarot_tools.py`<br>`tarot_state.py`, `tarot_graph.py`, `tarot_models.py`, `tarot_guidance.py`<br>`tarot_ui_bridge.py`, `ui_card_context.py`, `tarot_ui/screens/result.py`<br>`prompts/classify_question.md`, `prompts/generate_reading.md`, `prompts/persona_*.md`<br>`docs/system_architecture.*`, `docs/agent_graph.*`, `docs/graph_state.md`, `design.md`, `AGENTS.md`, `tests/` |
+| 전소현 | Streamlit 화면과 카드 선택·페르소나 UI 구현, 서비스 기획·페르소나 설계 | `feature/tarot-ui`, `feature/tarot-ui-update`, `feature/tarot-ui-update2`<br>`fix/card-selection-click` (진행 중) | `app.py`, `tarot_ui/screens/`, `tarot_ui/deck.py`, `tarot_ui/state.py`<br>`tarot_ui/assets/`, `tarot_ui/components/card_fan/index.html`<br>`design.md`, `AGENTS.md` |
+
+브랜치와 파일은 GitHub PR 및 커밋에서 확인한 주요 작업 기준이다. 진행 중으로 표시한 브랜치는 아직 main에 머지되지 않았다. 공유 파일은 여러 팀원이 함께 수정했다.
