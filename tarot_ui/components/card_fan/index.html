@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+html, body { margin: 0; background: transparent; font-family: sans-serif; }
+.fan { width: 100%; overflow-x: auto; }
+svg { display: block; width: 100%; min-width: 600px; height: auto; }
+.card { transition: transform .2s ease; }
+.target { cursor: pointer; fill: transparent; }
+.target:focus { outline: none; stroke: none; }
+.target:hover { fill: transparent; }
+.target[aria-disabled="true"] { cursor: not-allowed; }
+.card-outline { fill: none; stroke: #DAC8FF; stroke-width: 4; stroke-linecap: round; filter: drop-shadow(0 0 7px #BCA2FF); opacity: 0; }
+.card.is-selected .card-outline, .card.is-hovered .card-outline { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="fan"><svg id="fan" viewBox="0 0 850 320" role="group" aria-label="타로 카드 22장"></svg></div>
+<script>
+const svg = document.getElementById('fan');
+const NS = 'http://www.w3.org/2000/svg';
+let selected = [];
+let image = '';
+function send(type, extra = {}) { window.parent.postMessage({isStreamlitMessage: true, type, ...extra}, '*'); }
+function element(tag, attrs, parent) {
+  const node = document.createElementNS(NS, tag);
+  for (const [name, value] of Object.entries(attrs)) node.setAttribute(name, String(value));
+  parent.appendChild(node);
+  return node;
+}
+function draw() {
+  svg.replaceChildren();
+  const art = element('g', {'pointer-events': 'none'}, svg);
+  const cardGroups = [];
+  for (let i = 0; i < 22; i++) {
+    const x = 45 + i * 32;
+    const d = i - 10.5;
+    const y = 25 + d * d * .48 - (selected.includes(i) ? 12 : 0);
+    const group = element('g', {class: selected.includes(i) ? 'card is-selected' : 'card', transform: `translate(${x},${y}) rotate(${d * 1.5})`}, art);
+    cardGroups.push(group);
+    element('rect', {x: 0, y: 0, width: 112, height: 196, rx: 5, fill: '#0D0B1A', stroke: '#d4bc87', 'stroke-width': 2}, group);
+    element('image', {href: image, x: 3, y: 3, width: 106, height: 190, preserveAspectRatio: 'none'}, group);
+    element('path', {d: 'M 2 193 V 6 Q 2 2 6 2 H 106 Q 110 2 110 6 V 193', class: 'card-outline'}, group);
+  }
+  const targets = element('g', {}, svg);
+  for (let i = 0; i < 22; i++) {
+    const x = 45 + i * 32;
+    const order = selected.indexOf(i);
+    const disabled = selected.length >= 3 && order < 0;
+    const hit = element('rect', {x, y: 0, width: i === 21 ? 112 : 32, height: 300, class: 'target', tabindex: 0, role: 'button', 'aria-label': `카드 ${i + 1}${order >= 0 ? `, 선택 ${order + 1}` : ''}`, 'aria-pressed': order >= 0, 'aria-disabled': disabled}, targets);
+    function toggle() {
+      if (order >= 0) selected.splice(order, 1);
+      else if (!disabled) selected.push(i);
+      else return;
+      draw();
+      send('streamlit:setComponentValue', {value: [...selected], dataType: 'json'});
+    }
+    hit.addEventListener('pointerenter', () => cardGroups[i].classList.add('is-hovered'));
+    hit.addEventListener('pointerleave', () => cardGroups[i].classList.remove('is-hovered'));
+    hit.addEventListener('focus', () => cardGroups[i].classList.add('is-hovered'));
+    hit.addEventListener('blur', () => cardGroups[i].classList.remove('is-hovered'));
+    hit.addEventListener('click', toggle);
+    hit.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+  }
+}
+window.addEventListener('message', event => {
+  if (event.data?.type !== 'streamlit:render') return;
+  image = event.data.args.image;
+  selected = [...(event.data.args.selected || [])];
+  draw();
+  send('streamlit:setFrameHeight', {height: Math.ceil(document.body.scrollHeight)});
+});
+send('streamlit:componentReady', {apiVersion: 1});
+send('streamlit:setFrameHeight', {height: 320});
+</script>
+</body>
+</html>
