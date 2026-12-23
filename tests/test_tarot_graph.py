@@ -89,6 +89,17 @@ class TarotGraphTests(unittest.TestCase):
         self.reader.assert_not_called()
         self.guide.assert_not_called()
 
+    def test_other_invalid_selections_request_reselection(self) -> None:
+        """카드 수량 오류와 없는 카드 ID도 재선택 경로로 보냅니다."""
+        for card_ids in ([], ["the-star"], ["the-star", "the-moon", "unknown"]):
+            with self.subTest(card_ids=card_ids):
+                state = create_initial_state("현자", "진로", "질문", card_ids)
+                result = self.graph.invoke(state)
+                self.assertEqual(result["visited"], ["classify_question", "arrange_cards", "write_response"])
+                self.assertIn("다시 선택", result["answer"])
+        self.reader.assert_not_called()
+        self.guide.assert_not_called()
+
     def test_missing_card_evidence_skips_reading(self) -> None:
         """한 장이라도 근거가 없으면 안내로 이동합니다."""
         documents = get_card_context("질문", CARD_IDS)
@@ -108,6 +119,61 @@ class TarotGraphTests(unittest.TestCase):
         self.classifier.side_effect = TimeoutError("연결 시간 초과")
         with self.assertRaises(TimeoutError):
             self.graph.invoke(self.state)
+        self.guide.assert_not_called()
+
+    def test_reading_error_is_not_treated_as_missing_evidence(self) -> None:
+        """해석 모델 오류를 자료 부족으로 바꾸지 않습니다."""
+        self.reader.side_effect = TimeoutError("해석 시간 초과")
+        with self.assertRaises(TimeoutError):
+            self.graph.invoke(self.state)
+        self.guide.assert_not_called()
+
+    def test_lookup_error_is_not_treated_as_missing_evidence(self) -> None:
+        """조회 기능의 실행 오류를 문서 밖 질문으로 바꾸지 않습니다."""
+        with patch.object(tarot_graph, "get_card_context", side_effect=OSError("자료 읽기 실패")):
+            with self.assertRaises(OSError):
+                self.graph.invoke(self.state)
+        self.reader.assert_not_called()
+        self.guide.assert_not_called()
+
+    def test_mismatched_card_results_do_not_reach_reading(self) -> None:
+        """조회 결과의 카드가 배치 순서와 다르면 해석을 중단합니다."""
+        documents = get_card_context("질문", CARD_IDS)
+        documents[0], documents[1] = documents[1], documents[0]
+        with patch.object(tarot_graph, "get_card_context", return_value=documents):
+            with self.assertRaisesRegex(RuntimeError, "일치하지 않습니다"):
+                self.graph.invoke(self.state)
+        self.reader.assert_not_called()
+        self.guide.assert_not_called()
+
+    def test_wrong_orientation_does_not_reach_reading(self) -> None:
+        """정방향이 아닌 조회 결과는 해석에 사용하지 않습니다."""
+        documents = get_card_context("질문", CARD_IDS)
+        documents[0]["orientation"] = "reversed"
+        with patch.object(tarot_graph, "get_card_context", return_value=documents):
+            with self.assertRaisesRegex(RuntimeError, "일치하지 않습니다"):
+                self.graph.invoke(self.state)
+        self.reader.assert_not_called()
+
+    def test_incomplete_found_evidence_does_not_reach_reading(self) -> None:
+        """조회 성공으로 표시된 자료에 출처나 문단이 없으면 해석을 중단합니다."""
+        for field in ("source_url", "paragraphs"):
+            with self.subTest(field=field):
+                documents = get_card_context("질문", CARD_IDS)
+                documents[0][field] = None if field == "source_url" else []
+                with patch.object(tarot_graph, "get_card_context", return_value=documents):
+                    with self.assertRaisesRegex(RuntimeError, "출처 또는 근거"):
+                        self.graph.invoke(self.state)
+        self.reader.assert_not_called()
+        self.guide.assert_not_called()
+
+    def test_short_lookup_response_is_not_disguised_as_absent_card(self) -> None:
+        """조회 결과 자체가 세 건이 아니면 자료 누락 안내로 숨기지 않습니다."""
+        documents = get_card_context("질문", CARD_IDS)[:2]
+        with patch.object(tarot_graph, "get_card_context", return_value=documents):
+            with self.assertRaisesRegex(RuntimeError, "수량"):
+                self.graph.invoke(self.state)
+        self.reader.assert_not_called()
         self.guide.assert_not_called()
 
     def test_corrupt_card_catalog_is_not_reselection(self) -> None:

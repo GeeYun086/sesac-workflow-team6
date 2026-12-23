@@ -5,13 +5,48 @@ from typing import Any, Literal
 
 from langgraph.graph import END, START, StateGraph
 
-from search_tarot import get_card_context
+from search_tarot import CardContext, get_card_context
 from tarot_guidance import guide_out_of_scope
 from tarot_state import TarotState
 from tarot_tools import CardSelectionError, build_spread
 
 Classifier = Callable[[TarotState], Literal["in_scope", "out_of_scope"]]
 TextProvider = Callable[[TarotState], str]
+
+
+def validate_documents(card_ids: list[str], documents: list[CardContext]) -> None:
+    """조회 결과의 카드 순서와 근거 형식이 배치 결과와 맞는지 확인합니다."""
+    if not isinstance(documents, list) or len(documents) != len(card_ids):
+        raise RuntimeError("카드 해설 조회 결과의 수량이 올바르지 않습니다.")
+    for card_id, document in zip(card_ids, documents, strict=True):
+        if (
+            not isinstance(document, dict)
+            or document.get("card_id") != card_id
+            or document.get("orientation") != "upright"
+            or document.get("status") not in ("found", "not_found")
+        ):
+            raise RuntimeError("카드 해설 조회 결과가 선택한 카드와 일치하지 않습니다.")
+        if document["status"] == "found":
+            paragraphs = document.get("paragraphs")
+            if (
+                not isinstance(document.get("name_ko"), str)
+                or not document["name_ko"].strip()
+                or not isinstance(document.get("source_url"), str)
+                or not document["source_url"].strip()
+                or not isinstance(document.get("document_path"), str)
+                or not document["document_path"].strip()
+                or not isinstance(paragraphs, list)
+                or not paragraphs
+                or any(
+                    not isinstance(paragraph, dict)
+                    or type(paragraph.get("number")) is not int
+                    or paragraph["number"] < 1
+                    or not isinstance(paragraph.get("text"), str)
+                    or not paragraph["text"].strip()
+                    for paragraph in paragraphs
+                )
+            ):
+                raise RuntimeError("카드 해설의 출처 또는 근거 문단이 올바르지 않습니다.")
 
 
 def create_tarot_graph(
@@ -81,6 +116,7 @@ def create_tarot_graph(
         """배치된 카드의 정방향 해설과 출처를 로컬 자료에서 조회합니다."""
         card_ids = [card["card_id"] for card in state["card_spread"]]
         documents = get_card_context(state["question"], card_ids)
+        validate_documents(card_ids, documents)
         return {
             "documents": documents,
             "tool_results": state["tool_results"] + [{"tool": "get_card_context", "result": documents}],
