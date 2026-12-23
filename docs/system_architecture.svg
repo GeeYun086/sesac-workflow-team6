@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1320" viewBox="0 0 2000 1320" role="img" aria-labelledby="title description">
   <title id="title">점심시간 AI 타로 상담 서비스 전체 시스템 구조도</title>
-  <desc id="description">사용자와 Streamlit 화면, LangGraph, 카드 배치와 문서 검색 도구, Upstage 모델, Supabase 및 카드 자료 적재의 연결을 보여 주는 목표 설계도입니다.</desc>
+  <desc id="description">사용자와 Streamlit 화면, LangGraph, 카드 배치 도구, 로컬 카드 자료와 Upstage 모델의 연결을 보여 주는 목표 설계도입니다.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#254d78"/></marker>
     <marker id="orange-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c97921"/></marker>
@@ -80,8 +80,8 @@
   <path d="M760 545 V685" class="both"/><text x="775" y="620" class="label">호출 / 결과</text>
 
   <rect x="1045" y="685" width="340" height="145" rx="18" class="border"/>
-  <text x="1215" y="729" class="name center">문서 검색 도구</text>
-  <text x="1215" y="764" class="detail center">search_documents</text>
+  <text x="1215" y="729" class="name center">카드 조회 기능</text>
+  <text x="1215" y="764" class="detail center">get_card_context</text>
   <text x="1215" y="794" class="detail center">카드 ID · 방향 · 문단 근거</text>
   <path d="M1100 545 V685" class="both"/><text x="1115" y="620" class="label">호출 / 결과</text>
 
@@ -89,24 +89,20 @@
   <text x="1735" y="275" class="name center">ChatUpstage</text><text x="1735" y="312" class="detail center">질문 분류 · 맞춤형 해석</text>
   <path d="M1420 275 H1540" class="both"/><text x="1480" y="261" class="label center">모델 호출</text>
 
-  <rect x="1540" y="425" width="390" height="130" rx="18" class="green"/>
-  <text x="1735" y="475" class="name center">UpstageEmbeddings</text><text x="1735" y="512" class="detail center">질문 · 문서 임베딩</text>
-  <path d="M1385 725 H1450 V490 H1540" class="flow"/><text x="1460" y="581" class="label">질문 임베딩</text>
-
-  <rect x="1540" y="685" width="390" height="145" rx="18" class="border"/>
-  <text x="1735" y="735" class="name center">Supabase</text><text x="1735" y="770" class="detail center">PostgreSQL · pgvector</text><text x="1735" y="800" class="detail center">PGVectorStore · 카드 해설</text>
-  <path d="M1385 775 H1540" class="both"/><text x="1462" y="760" class="label center">검색 / 근거</text>
+  <rect x="1045" y="853" width="340" height="75" rx="15" class="blue"/>
+  <text x="1215" y="883" class="name-small center">앱의 로컬 카드 자료</text>
+  <text x="1215" y="910" class="tiny center">JSON 카드 데이터 · 근거 문서</text>
+  <path d="M1215 830 V853" class="both"/>
 
   <rect x="240" y="995" width="1225" height="260" rx="24" fill="#f7faff" stroke="#a9bad0" stroke-width="2.5" stroke-dasharray="13 10"/>
-  <text x="265" y="1035" class="section">카드 자료 준비와 적재 · 팀 작업</text>
+  <text x="265" y="1035" class="section">카드 자료 준비 · 팀 작업</text>
   <rect x="280" y="1080" width="285" height="115" rx="16" class="border"/>
   <text x="422" y="1126" class="name-small center">메이저 아르카나 22장</text><text x="422" y="1160" class="detail center">원본 자료 · 출처 확인</text>
   <rect x="645" y="1080" width="300" height="115" rx="16" class="border"/>
   <text x="795" y="1126" class="name-small center">한국어 카드 해설 정리</text><text x="795" y="1160" class="detail center">정·역방향 44개 문단</text>
   <rect x="1025" y="1080" width="315" height="115" rx="16" class="border"/>
-  <text x="1182" y="1126" class="name-small center">임베딩 및 벡터 적재</text><text x="1182" y="1160" class="detail center">UpstageEmbeddings</text>
+  <text x="1182" y="1126" class="name-small center">로컬 자료로 저장</text><text x="1182" y="1160" class="detail center">JSON · 카드별 근거 문서</text>
   <path d="M565 1138 H645" class="flow"/><path d="M945 1138 H1025" class="flow"/>
-  <path d="M1340 1138 H1490 V803 H1540" class="flow"/><text x="1502" y="978" class="label">벡터 저장</text>
-  <path d="M1265 1080 V900 H1510 V525 H1540" class="flow"/><text x="1310" y="888" class="label">문서 임베딩</text>
+  <path d="M1340 1138 H1425 V890 H1385" class="flow"/><text x="1440" y="1000" class="label">앱에 포함</text>
   <text x="50" y="1294" class="subtitle">※ 목표 설계: 현재 저장소에는 정방향 22장만 준비되어 있으며 역방향 자료와 연동은 추가 구현이 필요합니다.</text>
 </svg>
