@@ -61,7 +61,7 @@ class UiResultTests(unittest.TestCase):
         """화면의 세 모드가 각 말투 지침과 카드 근거를 함께 모델에 전달합니다."""
         modes = (
             ("persona_normal", "prompts/persona_general.md"),
-            ("persona_yoo", "prompts/persona_warm.md"),
+            ("persona_noh", "prompts/persona_warm.md"),
             ("persona_park", "prompts/persona_direct.md"),
         )
         for widget_key, prompt_path in modes:
@@ -105,6 +105,15 @@ class UiResultTests(unittest.TestCase):
         self.assertIn("확인하지 못했습니다", text)
         self.assertIn("handle_out_of_scope", text)
         self.assertNotIn("[문단 18]", text)
+
+    def test_previous_persona_name_is_migrated_before_result(self) -> None:
+        """진행 중인 이전 세션도 결과 호출에는 새 이름을 전달합니다."""
+        app = create_result_app()
+        app.session_state["persona"] = "유재석"
+        with patch("tarot_ui.screens.result.run_ui_consultation", return_value=graph_result()) as run:
+            app.run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertEqual(run.call_args.args[0], "노홍철")
 
     def test_redraw_preserves_question_and_clears_cards(self) -> None:
         """다시 뽑으면 질문을 유지하고 카드와 이전 상담 결과를 초기화합니다."""

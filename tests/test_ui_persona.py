@@ -21,7 +21,7 @@ class UiPersonaTests(unittest.TestCase):
         self.assertTrue(next(button for button in app.button if button.key == "persona_normal").label.startswith("✓ "))
 
         modes = (
-            ("persona_yoo", Path("prompts/persona_warm.md")),
+            ("persona_noh", Path("prompts/persona_warm.md")),
             ("persona_park", Path("prompts/persona_direct.md")),
             ("persona_normal", Path("prompts/persona_general.md")),
         )
@@ -37,8 +37,18 @@ class UiPersonaTests(unittest.TestCase):
                     f"✓ {display_name}",
                 )
                 self.assertEqual(get_persona_prompts()[app.session_state["persona"]], expected_prompt)
+                self.assertEqual(app.session_state["persona"], display_name)
                 app.run()
                 self.assertTrue(any(caption.value == f"현재 선택: {display_name}" for caption in app.caption))
+
+    def test_previous_session_persona_is_migrated(self) -> None:
+        """기존 이름을 가진 세션도 새 이름과 프롬프트로 이어집니다."""
+        app = AppTest.from_file(str(APP_PATH), default_timeout=30)
+        app.session_state["persona"] = "유재석"
+        app.run()
+        self.assertEqual(len(app.exception), 0)
+        self.assertEqual(app.session_state["persona"], "노홍철")
+        self.assertEqual(get_persona_prompts()[app.session_state["persona"]], Path("prompts/persona_warm.md"))
 
 
 if __name__ == "__main__":
