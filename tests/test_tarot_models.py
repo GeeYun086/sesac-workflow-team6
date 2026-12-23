@@ -48,7 +48,7 @@ class TarotModelTests(unittest.TestCase):
             self.assertEqual(self.generate(self.state), "차분히 살펴보세요.")
         self.assertEqual(read.call_args_list[1].args[0], Path("prompts/sage.md"))
         messages = self.model.invoke.call_args.args[0]
-        data = json.loads(messages[2].content)
+        data = json.loads(messages[1].content)
         self.assertEqual(data["card_spread"][0]["card_id"], "the-star")
         self.assertEqual(data["documents"][0]["paragraphs"][0]["number"], 1)
 
