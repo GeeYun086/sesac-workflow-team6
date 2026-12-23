@@ -16,21 +16,28 @@
 
 ## 3. 질문 유형
 
-(질문을 유형으로 나눈다면 팀이 정한 만큼 줄을 채웁니다. 나누지 않으면 비워 둡니다)
-
 | 유형 이름 | 어떤 질문 | 답하는 방법(문서 검색, 팀 도구) | 예시 질문 |
 |---|---|---|---|
-| | | | |
-| | | | |
+| 상담 가능 (`in_scope`) | 카드의 의미를 바탕으로 자신의 상황과 선택, 행동을 돌아보는 질문 | `build_spread`로 카드를 배치하고 `get_card_context`로 세 카드의 정방향 근거를 확인한 뒤 해석한다. | 이직을 준비하면서 무엇을 점검하면 좋을까요? |
+| 문서 밖 (`out_of_scope`) | 외부 사실이나 미래 결과의 확정, 전문가의 판단을 요구하는 질문 | 카드 풀이를 생략하고 문서에서 확인할 수 없다는 안내와 질문에 맞는 확인처를 제공한다. | 다음 주 로또 당첨 번호는 무엇인가요? |
+
+질문 분류는 `classify_question`에서 ChatUpstage가 수행한다. 상담 가능한 질문이어도 세 카드 중 하나라도 근거 문단이 없으면 문서 밖 안내로 이동한다.
 
 ## 4. 도구(1개 이상)
 
-(도구마다 아래 칸을 채웁니다)
+### 카드 배치 도구
 
-- 이름:
-- 받는 값: (이름, 종류, 받을 수 있는 범위)
-- 돌려주는 글:
-- 결과를 대조하는 방법: (직접 계산하거나 원문과 견주는 방법)
+- 이름: `build_spread` (`tarot_tools.py`)
+- 받는 값: `selected_cards` 목록. 메이저 아르카나 22장 중 서로 다른 카드 ID 세 개와 각 카드의 `upright` 방향을 선택 순서대로 받는다.
+- 돌려주는 값: 각 카드의 위치(과거·현재·미래), ID, 한국어 이름, 방향. 개수·중복·ID·방향이 올바르지 않으면 재선택을 안내한다.
+- 결과를 대조하는 방법: 선택 순서와 카드 ID를 JSON 자료와 비교하고 첫째·둘째·셋째가 각각 과거·현재·미래로 배치됐는지 확인한다. 결과에는 `[도구]`를 표시한다.
+
+### 카드 해설 조회 함수
+
+- 이름: `get_card_context` (`search_tarot.py`). 그래프의 `search_card_meaning` 노드가 호출하는 로컬 조회 함수다.
+- 받는 값: 질문 문자열, 서로 다른 카드 ID 세 개, 선택적인 방향 목록. 현재 상담 흐름은 정방향만 전달한다.
+- 돌려주는 값: 선택 순서별 카드 이름, 조회 상태, 방향, 출처 주소, 문서 경로, 확인된 문단 번호와 내용.
+- 결과를 대조하는 방법: `data/major_arcana_waite_upright.json`과 `data/docs/major_arcana.md`에서 카드 ID·이름·문단 번호·본문·출처가 일치하는지 확인한다. 답변의 출처에는 `[문단 N]`을 표시한다.
 
 ## 5. 문서 밖 질문 안내
 - 문서에 없는 질문의 예 둘: 「다음 주 로또 당첨 번호는 무엇인가요?」, 「제 건강 상태에 맞는 약은 무엇인가요?」
@@ -38,13 +45,60 @@
 - 사용자에게 보여 줄 안내(찾지 못했다는 말과 확인할 곳): 「문서에서 질문에 답할 근거를 찾지 못했어요. 당첨 정보는 공식 복권 사이트에서, 건강 관련 사항은 의료 전문가에게 확인해 주세요. 카드 해설은 출처 원문에서 확인할 수 있어요.」
 
 ## 6. 전체 시스템 구조도
-- 그림: (사용자 화면부터 그래프, 문서 검색, 팀 도구, 모델, 배포까지 무엇이 무엇을 부르는지. 그림 파일을 저장소에 올렸으면 그 파일 이름)
+
+아래 구조도는 현재 브랜치의 연결 상태를 나타낸다. Streamlit Community Cloud는 배포 대상이며 실제 배포 완료 여부는 별도로 확인한다.
+
+```mermaid
+flowchart LR
+    U[사용자] --> UI[Streamlit 화면]
+    UI -->|페르소나, 질문, 카드 3장| B[화면 연결<br/>tarot_ui_bridge]
+    B --> G[상담 그래프<br/>LangGraph StateGraph]
+    G -->|배치 요청| T[팀 도구<br/>build_spread]
+    G -->|카드 ID 조회| S[카드 해설 조회<br/>get_card_context]
+    S --> D[로컬 자료<br/>정방향 22장 JSON과 문단 문서]
+    G -->|질문 분류와 해석| M[ChatUpstage]
+    P[분류·해석·말투 프롬프트<br/>prompts/*.md] --> M
+    G -->|답변, 근거, 실행 경로| UI
+    UI --> U
+    C[Streamlit Community Cloud<br/>배포 대상] -.-> UI
+    E[환경 변수<br/>로컬 .env 또는 Streamlit Secrets] -.-> M
+```
+
+- 카드 해설은 벡터 DB나 임베딩 없이 카드 ID로 로컬 자료에서 조회한다. 카드 자료는 웨이트 원문의 정방향 해설을 요약한 22개 문단이다.
+- 현재 모델에는 `prompts/classify_question.md`, `prompts/generate_reading.md`와 선택한 말투 파일을 전달한다. main에 추가된 `prompts/tarot_master_prompt_v3.md`는 별도 설계 문서이며 현재 실행 경로에서 읽지 않는다. 출력 계약을 맞춘 뒤 연결해야 한다.
+- 기존 참고 그림: [전체 시스템 구조도](docs/system_architecture.png). 그림의 '연결은 별도 구현'이라는 안내는 작성 당시 기준이며, 이 브랜치에서 화면과 그래프를 연결했다.
 
 ## 7. 에이전트 그래프 설계
-- 노드(이름: 하는 일):
-- 엣지(조건 분기는 무엇으로 나누는지도):
-- 이 구조를 고른 까닭(한 줄):
-- 그래프 구조도 그림:
+
+| 노드 | 하는 일 |
+|---|---|
+| `classify_question` | ChatUpstage로 질문을 `in_scope` 또는 `out_of_scope`로 분류한다. |
+| `arrange_cards` | 핵심 기능 1. `build_spread`로 카드 수·중복·ID·정방향을 확인하고 과거·현재·미래에 배치한다. |
+| `search_card_meaning` | 핵심 기능 2. `get_card_context`로 선택한 카드의 정방향 근거와 출처를 조회한다. |
+| `generate_reading` | 핵심 기능 2. 세 카드의 근거가 모두 있으면 ChatUpstage가 질문과 선택한 말투에 맞춰 해석한다. |
+| `handle_out_of_scope` | 문서 밖 질문 또는 카드 근거 누락을 안내하고 확인처를 제시한다. |
+| `write_response` | 해석에는 카드 배치 `[도구]`와 출처 `[문단 N]`을 붙이고, 안내 경로에서는 안내문을 답변으로 쓴다. |
+
+```mermaid
+flowchart LR
+    START([START]) --> C[classify_question<br/>질문 분류]
+    C -->|상담 가능| A[arrange_cards<br/>카드 배치]
+    C -->|문서 밖 질문| O[handle_out_of_scope<br/>확인처 안내]
+    A -->|선택 유효| S[search_card_meaning<br/>카드 해설 조회]
+    A -->|선택 오류| W[write_response<br/>최종 답변]
+    S -->|세 카드 모두 근거 있음| R[generate_reading<br/>맞춤형 해석]
+    S -->|근거 누락| O
+    R --> W
+    O --> W
+    W --> END([END])
+    A -. 호출 .-> T[build_spread<br/>팀 도구]
+    S -. 호출 .-> D[get_card_context<br/>카드 해설 조회]
+```
+
+- 공통 상태 `TarotState`: `persona`, `category`, `question`, `question_type`, `selected_cards`, `card_spread`, `documents`, `tool_results`, `reading`, `answer`, `visited`, `used_tools`.
+- 모델·자료 파일 오류는 문서 밖 질문으로 바꾸지 않고 화면에서 연결 오류와 재시도를 안내한다.
+- 구조를 고른 까닭: 카드 배치와 근거 확인을 먼저 수행하고, 자료가 모두 확인된 경우에만 맞춤형 해석을 제공하기 위해서다.
+- 기존 참고 그림: [에이전트 그래프 구조도](docs/agent_graph.png). 그림의 '연동은 별도 구현'이라는 안내는 작성 당시 기준이다.
 
 ## 8. 역할
 
