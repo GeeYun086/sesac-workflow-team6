@@ -62,9 +62,9 @@ def render() -> None:
             with st.popover("페르소나 선택하기", use_container_width=True):
                 st.markdown('<span class="persona-options"></span>', unsafe_allow_html=True)
                 left, right = st.columns(2, gap="small", wrap=False)
-                for column, name, key, image_name in (
-                    (left, "유재석", "yoo", "yoo_jae_suk.png"),
-                    (right, "박명수", "park", "park_myung_soo.png"),
+                for column, name, persona, key, image_name in (
+                    (left, "노홍철", "유재석", "yoo", "noh_hong_chul.png"),
+                    (right, "박명수", "박명수", "park", "park_myung_soo.png"),
                 ):
                     with column:
                         image_data = base64.b64encode((ASSETS / image_name).read_bytes()).decode("ascii")
@@ -74,7 +74,7 @@ def render() -> None:
                             unsafe_allow_html=True,
                         )
                         if st.button(name, key=f"persona_{key}", use_container_width=True):
-                            st.session_state.persona = name
+                            st.session_state.persona = persona
                             st.rerun()
                 if st.button("일반 모드", key="persona_normal", use_container_width=True):
                     st.session_state.persona = "일반 모드"
