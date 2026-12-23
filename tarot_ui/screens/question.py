@@ -1,6 +1,7 @@
 """고민과 질문을 입력하는 화면입니다."""
 import streamlit as st
 from tarot_ui.state import navigate
+from tarot_ui.deck import shuffle_deck
 
 
 def render() -> None:
@@ -19,6 +20,7 @@ def render() -> None:
             st.session_state.category = category
             st.session_state.question = question.strip()
             st.session_state.selected_cards = []
+            st.session_state.deck = shuffle_deck()
             navigate("cards")
     if st.button("← 이전으로"):
         navigate("home")

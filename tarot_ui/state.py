@@ -11,5 +11,6 @@ def navigate(page: str) -> None:
 def reset() -> None:
     """상담 입력과 카드 선택을 초기화합니다."""
     st.session_state.selected_cards = []
+    st.session_state.deck = []
     st.session_state.category = "사랑"
     st.session_state.question = ""
