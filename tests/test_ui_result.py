@@ -1,12 +1,15 @@
 """Streamlit 결과 화면과 상담 그래프의 연결을 검사합니다."""
 
+import json
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 
+from langchain_core.messages import AIMessage
 from streamlit.testing.v1 import AppTest
 
 from tarot_backend.tarot_graph import create_tarot_graph
+from tarot_backend.tarot_models import QuestionClassification, read_prompt
 from tarot_backend.tarot_state import create_initial_state
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
@@ -53,6 +56,45 @@ class UiResultTests(unittest.TestCase):
         self.assertIn("theemeraldtablet.com", text)
         self.assertIn("build_spread", text)
         self.assertIn("get_card_context", text)
+
+    def test_selected_persona_reaches_full_card_reading(self) -> None:
+        """화면의 세 모드가 각 말투 지침과 카드 근거를 함께 모델에 전달합니다."""
+        modes = (
+            ("persona_normal", "prompts/persona_general.md"),
+            ("persona_yoo", "prompts/persona_warm.md"),
+            ("persona_park", "prompts/persona_direct.md"),
+        )
+        for widget_key, prompt_path in modes:
+            with self.subTest(widget_key=widget_key):
+                model = MagicMock()
+                model.with_structured_output.return_value.invoke.return_value = QuestionClassification(
+                    question_type="in_scope"
+                )
+                model.invoke.return_value = AIMessage(
+                    content="과거 카드 해석\n\n현재 카드 해석\n\n미래 카드 해석\n\n종합 조언"
+                )
+                with patch("tarot_backend.tarot_ui_bridge.create_upstage_model", return_value=model):
+                    app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
+                    next(button for button in app.button if button.key == widget_key).click().run()
+                    app.session_state["page"] = "result"
+                    app.session_state["category"] = "일과 진로"
+                    app.session_state["question"] = "앞으로 무엇을 살펴볼까요?"
+                    app.session_state["selected_cards"] = [
+                        {"id": 17, "index": 2, "name": "별", "orientation": "정방향"},
+                        {"id": 18, "index": 17, "name": "달", "orientation": "정방향"},
+                        {"id": 19, "index": 0, "name": "태양", "orientation": "정방향"},
+                    ]
+                    app.run()
+                self.assertEqual(len(app.exception), 0)
+                self.assertEqual(len(app.error), 0)
+                messages = model.invoke.call_args.args[0]
+                self.assertIn(read_prompt(Path(prompt_path)), messages[0].content)
+                self.assertIn("각 카드의 뜻과 상황 해석, 종합 조언", messages[0].content)
+                data = json.loads(messages[1].content)
+                self.assertEqual([doc["card_id"] for doc in data["documents"]], ["the-star", "the-moon", "the-sun"])
+                text = "\n".join(item.value for item in app.markdown)
+                for part in ("과거 카드 해석", "현재 카드 해석", "미래 카드 해석", "종합 조언"):
+                    self.assertIn(part, text)
 
     def test_out_of_scope_displays_guidance(self) -> None:
         """범위 밖 질문은 해석 대신 안내와 실행 경로를 표시합니다."""
