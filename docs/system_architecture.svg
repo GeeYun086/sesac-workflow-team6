@@ -40,7 +40,7 @@
   <rect x="275" y="300" width="300" height="225" rx="18" class="border"/>
   <text x="425" y="346" class="name center">Streamlit 화면</text>
   <text x="425" y="386" class="detail center">페르소나 · 고민 주제 · 질문</text>
-  <text x="425" y="418" class="detail center">카드 3장 · 정방향 / 역방향</text>
+  <text x="425" y="418" class="detail center">카드 3장 · 정방향</text>
   <text x="425" y="450" class="detail center">해석 · 근거 · 확인처</text>
   <text x="425" y="482" class="detail center">지난 노드 · 호출 도구 표시</text>
   <path d="M200 376 H275" class="flow"/><text x="237" y="365" class="label center">입력</text>
@@ -82,7 +82,7 @@
   <rect x="1045" y="685" width="340" height="145" rx="18" class="border"/>
   <text x="1215" y="729" class="name center">카드 조회 기능</text>
   <text x="1215" y="764" class="detail center">get_card_context</text>
-  <text x="1215" y="794" class="detail center">카드 ID · 방향 · 문단 근거</text>
+  <text x="1215" y="794" class="detail center">카드 ID · 정방향 · 문단 근거</text>
   <path d="M1100 545 V685" class="both"/><text x="1115" y="620" class="label">호출 / 결과</text>
 
   <rect x="1540" y="225" width="390" height="130" rx="18" class="green"/>
@@ -99,10 +99,10 @@
   <rect x="280" y="1080" width="285" height="115" rx="16" class="border"/>
   <text x="422" y="1126" class="name-small center">메이저 아르카나 22장</text><text x="422" y="1160" class="detail center">원본 자료 · 출처 확인</text>
   <rect x="645" y="1080" width="300" height="115" rx="16" class="border"/>
-  <text x="795" y="1126" class="name-small center">한국어 카드 해설 정리</text><text x="795" y="1160" class="detail center">정·역방향 44개 문단</text>
+  <text x="795" y="1126" class="name-small center">한국어 카드 해설 정리</text><text x="795" y="1160" class="detail center">정방향 카드 22장</text>
   <rect x="1025" y="1080" width="315" height="115" rx="16" class="border"/>
   <text x="1182" y="1126" class="name-small center">로컬 자료로 저장</text><text x="1182" y="1160" class="detail center">JSON · 카드별 근거 문서</text>
   <path d="M565 1138 H645" class="flow"/><path d="M945 1138 H1025" class="flow"/>
   <path d="M1340 1138 H1425 V890 H1385" class="flow"/><text x="1440" y="1000" class="label">앱에 포함</text>
-  <text x="50" y="1294" class="subtitle">※ 목표 설계: 현재 저장소에는 정방향 22장만 준비되어 있으며 역방향 자료와 연동은 추가 구현이 필요합니다.</text>
+  <text x="50" y="1294" class="subtitle">※ 목표 설계: 정방향 카드 22장만 사용하며 그래프와 화면 연결은 별도로 구현합니다.</text>
 </svg>
