@@ -5,9 +5,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import tarot_graph
-from search_tarot import get_card_context
-from tarot_state import create_initial_state
+from tarot_backend import tarot_graph
+from tarot_backend.search_tarot import get_card_context
+from tarot_backend.tarot_state import create_initial_state
 
 CARD_IDS = ["the-star", "the-moon", "the-sun"]
 

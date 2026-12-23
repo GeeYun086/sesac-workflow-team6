@@ -4,9 +4,9 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import search_tarot
-from tarot_tools import CardSelectionError
-from ui_card_context import get_ui_card_context
+from tarot_backend import search_tarot
+from tarot_backend.tarot_tools import CardSelectionError
+from tarot_backend.ui_card_context import get_ui_card_context
 
 
 class UiCardContextTests(unittest.TestCase):

@@ -6,8 +6,8 @@ from unittest.mock import patch
 
 from streamlit.testing.v1 import AppTest
 
-from tarot_graph import create_tarot_graph
-from tarot_state import create_initial_state
+from tarot_backend.tarot_graph import create_tarot_graph
+from tarot_backend.tarot_state import create_initial_state
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
 

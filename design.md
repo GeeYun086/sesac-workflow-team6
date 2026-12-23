@@ -27,14 +27,14 @@
 
 ### 카드 배치 도구
 
-- 이름: `build_spread` (`tarot_tools.py`)
+- 이름: `build_spread` (`tarot_backend/tarot_tools.py`)
 - 받는 값: `selected_cards` 목록. 메이저 아르카나 22장 중 서로 다른 카드 ID 세 개와 각 카드의 `upright` 방향을 선택 순서대로 받는다.
 - 돌려주는 값: 각 카드의 위치(과거·현재·미래), ID, 한국어 이름, 방향. 개수·중복·ID·방향이 올바르지 않으면 재선택을 안내한다.
 - 결과를 대조하는 방법: 선택 순서와 카드 ID를 JSON 자료와 비교하고 첫째·둘째·셋째가 각각 과거·현재·미래로 배치됐는지 확인한다. 결과에는 `[도구]`를 표시한다.
 
 ### 카드 해설 조회 함수
 
-- 이름: `get_card_context` (`search_tarot.py`). 그래프의 `search_card_meaning` 노드가 호출하는 로컬 조회 함수다.
+- 이름: `get_card_context` (`tarot_backend/search_tarot.py`). 그래프의 `search_card_meaning` 노드가 호출하는 로컬 조회 함수다.
 - 받는 값: 질문 문자열, 서로 다른 카드 ID 세 개, 선택적인 방향 목록. 현재 상담 흐름은 정방향만 전달한다.
 - 돌려주는 값: 선택 순서별 카드 이름, 조회 상태, 방향, 출처 주소, 문서 경로, 확인된 문단 번호와 내용.
 - 결과를 대조하는 방법: `data/major_arcana_waite_upright.json`과 `data/docs/major_arcana.md`에서 카드 ID·이름·문단 번호·본문·출처가 일치하는지 확인한다. 답변의 출처에는 `[문단 N]`을 표시한다.

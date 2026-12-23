@@ -2,7 +2,7 @@
 
 import unittest
 
-from tarot_state import create_initial_state
+from tarot_backend.tarot_state import create_initial_state
 
 
 class TarotStateTests(unittest.TestCase):

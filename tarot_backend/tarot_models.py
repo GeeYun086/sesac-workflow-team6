@@ -11,9 +11,9 @@ from langchain_core.messages import HumanMessage, SystemMessage
 from langchain_upstage import ChatUpstage
 from pydantic import BaseModel
 
-from tarot_state import TarotState
+from tarot_backend.tarot_state import TarotState
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 PROMPTS_PATH = ROOT / "prompts"
 
 

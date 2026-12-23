@@ -3,8 +3,8 @@
 import json
 import re
 
-from search_tarot import CARD_DATA_PATH
-from tarot_state import TarotState
+from tarot_backend.search_tarot import CARD_DATA_PATH
+from tarot_backend.tarot_state import TarotState
 
 
 def guide_missing_card() -> str:
