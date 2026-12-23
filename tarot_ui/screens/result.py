@@ -52,13 +52,14 @@ def show_feedback() -> None:
         }
         [data-testid="stDialog"] .feedback_bubble {
             position: relative;
-            padding: 0.9rem 1rem;
+            padding: 0.9rem 0.65rem;
             background: #4b3479;
             border: 1px solid #a985ec;
             border-radius: 16px;
             color: #f5f0e8;
             line-height: 1.6;
-            word-break: keep-all;
+            font-size: clamp(0.62rem, 1.7vw, 0.85rem);
+            white-space: nowrap;
         }
         [data-testid="stDialog"] .feedback_bubble::after {
             content: "";
