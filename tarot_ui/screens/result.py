@@ -1,5 +1,6 @@
 """타로 해석 결과 화면입니다."""
 import json
+import re
 from pathlib import Path
 
 import streamlit as st
@@ -7,6 +8,49 @@ from tarot_ui.deck import card_image, shuffle_deck
 from tarot_ui.state import navigate, reset
 from tarot_backend.tarot_tools import CardSelectionError
 from tarot_backend.tarot_ui_bridge import GENERAL_PERSONA, run_ui_consultation
+
+
+def split_reading(reading: str) -> dict[str, str] | None:
+    """제목이 명확한 해석만 카드별 내용과 종합 조언으로 나눕니다."""
+    pattern = re.compile(
+        r"^[ \t]*(?:#{1,6}[ \t]*)?(?:\*\*)?"
+        r"(과거|현재|미래|종합[ \t]*조언)(?:\*\*)?[ \t]*"
+        r"(?:[:：\-–—](?:\*\*)?[ \t]*|(?=$))",
+        re.MULTILINE,
+    )
+    matches = list(pattern.finditer(reading))
+    expected = ["과거", "현재", "미래", "종합조언"]
+    if (
+        len(matches) != 4
+        or reading[:matches[0].start()].strip()
+        or [re.sub(r"\s+", "", match.group(1)) for match in matches] != expected
+    ):
+        return None
+    sections = {
+        name: reading[match.end():matches[index + 1].start() if index + 1 < len(matches) else len(reading)].strip()
+        for index, (name, match) in enumerate(zip(expected, matches, strict=True))
+    }
+    return sections if all(sections.values()) else None
+
+
+def render_reading(result: dict, selected_cards: list[dict]) -> None:
+    """카드별 해석과 종합 조언을 구분해 표시합니다."""
+    reading = result.get("reading", "")
+    sections = split_reading(reading)
+    spread = result.get("card_spread", [])
+    if sections and len(spread) == 3:
+        for position, card in zip(("과거", "현재", "미래"), spread, strict=True):
+            st.subheader(position)
+            st.markdown(f"**{card['name_ko']} (정방향)**")
+            st.markdown(sections[position])
+        st.divider()
+        st.subheader("종합 조언")
+        st.markdown(sections["종합조언"])
+    else:
+        for position, card in zip(("과거", "현재", "미래"), selected_cards, strict=True):
+            st.markdown(f"**{position}: {card['name']} ({card['orientation']})**")
+        st.markdown(reading)
+    st.caption(result["answer"].rsplit("\n\n", 1)[-1])
 
 
 @st.dialog("타로 경험은 어떠셨나요? ✦")
@@ -159,8 +203,22 @@ def render() -> None:
             with column:
                 st.image(card_image(card), width="stretch")
     st.subheader("✦ 카드가 전하는 이야기")
-    st.markdown(result["answer"])
+    if result.get("reading"):
+        render_reading(result, selected_cards)
+    else:
+        st.markdown(result["answer"])
     with st.expander("처리 정보"):
+        if result.get("reading"):
+            st.markdown("**[도구] 카드 배치**  \n" + "  \n".join(
+                f"{card['position']}: {card['name_ko']} (정방향)"
+                for card in result.get("card_spread", [])
+            ))
+            st.markdown("**근거**  \n" + "  \n".join(
+                f"{doc['name_ko']}: "
+                + ", ".join(f"[문단 {paragraph['number']}]" for paragraph in doc["paragraphs"])
+                + f" · {doc['source_url']}"
+                for doc in result.get("documents", [])
+            ))
         st.write("지난 노드: " + (" → ".join(result["visited"]) or "없음"))
         st.write("호출한 도구: " + (", ".join(result["used_tools"]) or "없음"))
     left, middle, right = st.columns(3)
