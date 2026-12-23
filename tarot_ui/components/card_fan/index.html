@@ -23,6 +23,7 @@ const svg = document.getElementById('fan');
 const NS = 'http://www.w3.org/2000/svg';
 let selected = [];
 let image = '';
+let initialized = false;
 function send(type, extra = {}) { window.parent.postMessage({isStreamlitMessage: true, type, ...extra}, '*'); }
 function element(tag, attrs, parent) {
   const node = document.createElementNS(NS, tag);
@@ -62,7 +63,10 @@ function draw() {
 window.addEventListener('message', event => {
   if (event.data?.type !== 'streamlit:render') return;
   image = event.data.args.image;
-  selected = [...(event.data.args.selected || [])];
+  if (!initialized) {
+    selected = [...(event.data.args.selected || [])];
+    initialized = true;
+  }
   draw();
   send('streamlit:setFrameHeight', {height: Math.ceil(document.body.scrollHeight)});
 });
