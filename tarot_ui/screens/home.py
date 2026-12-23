@@ -77,7 +77,7 @@ def render() -> None:
                 st.markdown('<span class="persona-options"></span>', unsafe_allow_html=True)
                 left, right = st.columns(2, gap="small", wrap=False)
                 for column, name, persona, key, image_name in (
-                    (left, "노홍철", "유재석", "yoo", "noh_hong_chul.png"),
+                    (left, "노홍철", "노홍철", "noh", "noh_hong_chul.png"),
                     (right, "박명수", "박명수", "park", "park_myung_soo.png"),
                 ):
                     selected = st.session_state.persona == persona

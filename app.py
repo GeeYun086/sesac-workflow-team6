@@ -19,6 +19,9 @@ def main() -> None:
     st.session_state.setdefault("selected_cards", [])
     st.session_state.setdefault("category", "사랑")
     st.session_state.setdefault("question", "")
+    # 배포 전부터 진행 중인 상담에도 변경된 페르소나 이름을 적용합니다.
+    if st.session_state.get("persona") == "유재석":
+        st.session_state.persona = "노홍철"
     pages = {"home": home.render, "question": question.render, "cards": cards.render, "result": result.render}
     pages[st.session_state.page]()
 
