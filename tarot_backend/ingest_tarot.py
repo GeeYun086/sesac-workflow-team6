@@ -15,6 +15,8 @@ def validate_local_documents() -> int:
     numbers = [card["number"] for card in cards]
     if len(set(card_ids)) != 22 or set(numbers) != set(range(22)):
         raise ValueError("카드 ID가 중복되었거나 카드 번호가 올바르지 않습니다.")
+    if any(card.get("orientation") != "upright" for card in cards):
+        raise ValueError("모든 카드 자료는 정방향이어야 합니다.")
     for card in cards:
         if not search_tarot.get_paragraphs(card):
             raise ValueError(f"카드의 근거 문단을 확인하지 못했습니다: {card['card_id']}")

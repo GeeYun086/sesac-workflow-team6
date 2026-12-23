@@ -23,6 +23,20 @@ class LocalDocumentValidationTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "중복"):
                 ingest_tarot.validate_local_documents()
 
+    def test_rejects_non_upright_or_missing_orientation(self) -> None:
+        """역방향이거나 방향 정보가 없는 카드는 검증에 실패합니다."""
+        original = json.loads(search_tarot.CARD_DATA_PATH.read_text(encoding="utf-8"))
+        for orientation in ("reversed", None):
+            with self.subTest(orientation=orientation):
+                data = json.loads(json.dumps(original))
+                if orientation is None:
+                    data["cards"][0].pop("orientation")
+                else:
+                    data["cards"][0]["orientation"] = orientation
+                with patch.object(Path, "read_text", return_value=json.dumps(data)):
+                    with self.assertRaisesRegex(ValueError, "정방향"):
+                        ingest_tarot.validate_local_documents()
+
     def test_rejects_changed_card_paragraph(self) -> None:
         """조회 문서의 한 카드 본문이 변경되면 검증을 중단합니다."""
         original_read = Path.read_text
