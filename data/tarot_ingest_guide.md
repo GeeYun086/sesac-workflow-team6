@@ -1,6 +1,6 @@
 # 타로 카드 로컬 조회
 
-`search_tarot.get_card_context(question, card_ids)`는 `data/major_arcana_ko.json`에서 카드 ID로 정방향 자료를 찾고, 출처 표시를 위해 `data/docs/major_arcana/`의 해당 문단과 내용이 일치하는지 확인합니다. 카드 조회에 API 키, 임베딩 또는 DB 접속은 필요하지 않습니다.
+`search_tarot.get_card_context(question, card_ids)`는 `data/major_arcana_waite_upright.json`에서 카드 ID로 웨이트 원전의 정방향 해설을 찾고, 출처 표시를 위해 `data/docs/major_arcana.md`의 해당 문단과 내용이 일치하는지 확인합니다. 카드 조회에 API 키, 임베딩 또는 DB 접속은 필요하지 않습니다.
 
 - `question`: 빈 문자열이 아닌 질문입니다. 기존 연결 형식을 유지하기 위한 인자이며 해설의 의미 검색에는 사용하지 않습니다.
 - `card_ids`: 선택 순서대로 서로 다른 메이저 아르카나 카드 ID 세 개를 담은 목록입니다.

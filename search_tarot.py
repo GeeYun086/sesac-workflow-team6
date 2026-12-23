@@ -6,8 +6,8 @@ from pathlib import Path
 from typing import TypedDict
 
 ROOT = Path(__file__).resolve().parent
-CARD_DATA_PATH = ROOT / "data" / "major_arcana_ko.json"
-DOCUMENTS_PATH = ROOT / "data" / "docs" / "major_arcana"
+CARD_DATA_PATH = ROOT / "data" / "major_arcana_waite_upright.json"
+DOCUMENTS_PATH = ROOT / "data" / "docs"
 ORIENTATIONS = {"upright": "upright", "reversed": "reversed", "정방향": "upright", "역방향": "reversed"}
 
 
@@ -80,33 +80,32 @@ def get_paragraphs(card: dict) -> list[Paragraph]:
         or not card["source_url"].strip()
     ):
         return []
-    path = DOCUMENTS_PATH / f"{card_id.replace('-', '_')}.md"
+    path = DOCUMENTS_PATH / "major_arcana.md"
     try:
         text = path.read_text(encoding="utf-8")
     except FileNotFoundError:
         return []
-    if not text.startswith("---\n") or "\n---\n" not in text[4:]:
+    number = card.get("paragraph_number")
+    if type(number) is not int or number != card.get("number", -1) + 1:
         return []
-    header, body = text[4:].split("\n---\n", 1)
-    try:
-        metadata = {}
-        for line in header.splitlines():
-            key, value = line.split(":", 1)
-            if key in metadata:
-                return []
-            metadata[key] = json.loads(value.strip())
-    except (ValueError, json.JSONDecodeError):
-        return []
-    expected = [("1", meaning), ("2", ", ".join(keywords))]
-    paragraphs = re.findall(r"## \[문단 (\d+)\][^\n]*\n\n([^\n]+)", body)
+    expected_heading = f"{card['name_ko']} ({card['name_en']})"
+    expected_text = f"{meaning} 핵심어: {', '.join(keywords)}."
+    paragraphs = re.findall(
+        r"^## \[문단 (\d+)\] ([^\n]+)\n\n<!-- card_id: ([a-z0-9-]+) -->\n\n([^\n]+)",
+        text,
+        re.MULTILINE,
+    )
+    matches = [paragraph for paragraph in paragraphs if paragraph[2] == card_id]
+    header = text.split("\n\n", 2)
     if (
-        metadata.get("card_id") != card_id
-        or metadata.get("orientation") != "upright"
-        or metadata.get("source_url") != card["source_url"]
-        or paragraphs != expected
+        len(header) < 2
+        or card["source_url"] not in header[1]
+        or len(matches) != 1
+        or matches[0] != (str(number), expected_heading, card_id, expected_text)
+        or sum(1 for paragraph in paragraphs if paragraph[0] == str(number)) != 1
     ):
         return []
-    return [{"number": int(number), "text": text} for number, text in paragraphs]
+    return [{"number": number, "text": expected_text}]
 
 
 def get_card_context(
@@ -129,7 +128,7 @@ def get_card_context(
                 "image_url": card.get("image_url"),
                 "source_url": card["source_url"] if found else None,
                 "document_path": (
-                    f"data/docs/major_arcana/{card_id.replace('-', '_')}.md" if found else None
+                    "data/docs/major_arcana.md" if found else None
                 ),
                 "paragraphs": paragraphs,
             }

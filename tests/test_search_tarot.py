@@ -22,8 +22,8 @@ class SearchTarotTests(unittest.TestCase):
         self.assertTrue(all(result["status"] == "found" for result in results))
         self.assertEqual([result["name_ko"] for result in results], ["별", "달", "태양"])
         self.assertTrue(results[0]["image_url"])
-        self.assertEqual(results[0]["source_url"], "https://tarostarot.com/tarot-cards/the-star")
-        self.assertEqual([paragraph["number"] for paragraph in results[0]["paragraphs"]], [1, 2])
+        self.assertEqual(results[0]["source_url"], "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/")
+        self.assertEqual([paragraph["number"] for paragraph in results[0]["paragraphs"]], [18])
 
     def test_every_upright_card_has_verified_evidence(self) -> None:
         """22장 모두 정방향 해설과 근거 문서를 조회할 수 있습니다."""
@@ -57,14 +57,20 @@ class SearchTarotTests(unittest.TestCase):
         def read_altered(path: Path, *args: object, **kwargs: object) -> str:
             """별 카드의 문단만 바뀐 내용을 반환합니다."""
             text = original_read(path, *args, **kwargs)
-            if path.name == "the_star.md":
-                return text.replace("희망과 영감", "변경된 내용")
+            if path.name == "major_arcana.md":
+                return text.replace("상실과 도난", "변경된 내용")
             return text
 
         with patch.object(Path, "read_text", read_altered):
             result = search_tarot.get_card_context("질문", CARD_IDS)[0]
         self.assertEqual(result["status"], "not_found")
         self.assertEqual(result["paragraphs"], [])
+
+    def test_star_keeps_both_meanings_from_original(self) -> None:
+        """별 카드의 상실과 별도 해석인 희망을 원전대로 함께 보존합니다."""
+        result = search_tarot.get_card_context("질문", CARD_IDS)[0]
+        self.assertIn("상실", result["paragraphs"][0]["text"])
+        self.assertIn("희망", result["paragraphs"][0]["text"])
 
     def test_invalid_inputs_are_rejected(self) -> None:
         """빈 질문, 중복·없는 카드와 잘못된 방향을 거부합니다."""
