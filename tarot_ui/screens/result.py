@@ -6,6 +6,7 @@ from pathlib import Path
 import streamlit as st
 from tarot_ui.deck import card_image, shuffle_deck
 from tarot_ui.state import navigate, reset
+from tarot_backend.feedback_store import save_feedback
 from tarot_backend.tarot_tools import CardSelectionError
 from tarot_backend.tarot_ui_bridge import GENERAL_PERSONA, run_ui_consultation
 
@@ -55,7 +56,7 @@ def render_reading(result: dict, selected_cards: list[dict]) -> None:
 
 @st.dialog("타로 경험은 어떠셨나요? ✦")
 def show_feedback() -> None:
-    """저장 기능을 연결하기 전 피드백 입력 화면을 보여줍니다."""
+    """피드백을 입력받아 저장하고 결과를 안내합니다."""
     image_path = Path(__file__).resolve().parents[1] / "assets" / "feedback_cat.png"
     st.markdown(
         """<style>
@@ -128,15 +129,18 @@ def show_feedback() -> None:
         )
     with cat:
         st.image(str(image_path), width="stretch")
-    st.info("피드백 화면 미리보기입니다. 입력한 내용은 아직 저장되거나 전달되지 않습니다.")
+    if st.session_state.get("feedback_submitted"):
+        st.success("소중한 피드백을 남겨주셔서 감사합니다!")
+        return
+    st.caption("만족도와 의견, 선택한 상담가와 주제가 저장됩니다. 개인정보나 고민 내용은 적지 말아 주세요.")
     with st.form("feedback_form"):
         rating = st.radio("전체 만족도", [1, 2, 3, 4, 5], index=None, horizontal=True, format_func=lambda score: f"{score}점")
-        st.multiselect(
+        improvements = st.multiselect(
             "개선이 필요한 부분 (선택, 복수 선택 가능)",
             ["카드 해석", "고민과의 관련성", "조언의 실용성", "말투", "답변 길이", "기타"],
             placeholder="항목을 선택해 주세요",
         )
-        st.text_area(
+        comment = st.text_area(
             "추가 의견 (선택)",
             max_chars=300,
             placeholder="개인정보나 고민 내용은 적지 말아 주세요.",
@@ -146,7 +150,17 @@ def show_feedback() -> None:
         if rating is None:
             st.warning("만족도 점수를 선택해 주세요.")
         else:
-            st.success("피드백을 작성해 주셔서 감사합니다! 현재는 저장되지 않는 미리보기입니다.")
+            try:
+                save_feedback(
+                    rating, improvements, comment,
+                    st.session_state.get("persona", GENERAL_PERSONA),
+                    st.session_state.category,
+                )
+            except Exception:
+                st.error("피드백을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.")
+            else:
+                st.session_state.feedback_submitted = True
+                st.success("소중한 피드백을 남겨주셔서 감사합니다!")
 
 
 def clear_consultation() -> None:
@@ -154,6 +168,7 @@ def clear_consultation() -> None:
     st.session_state.pop("consultation_key", None)
     st.session_state.pop("consultation_result", None)
     st.session_state.pop("consultation_error", None)
+    st.session_state.pop("feedback_submitted", None)
 
 
 def render() -> None:
@@ -171,6 +186,7 @@ def render() -> None:
         [persona, category, question, selected_cards], ensure_ascii=False, sort_keys=True
     )
     if st.session_state.get("consultation_key") != key:
+        st.session_state.pop("feedback_submitted", None)
         st.session_state.consultation_key = key
         st.session_state.consultation_result = None
         st.session_state.consultation_error = None
