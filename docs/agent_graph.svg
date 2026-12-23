@@ -11,6 +11,7 @@
       .detail { font-size: 19px; fill: #52667e; }
       .small { font-size: 18px; fill: #52667e; }
       .flow-label { font-size: 18px; font-weight: 700; fill: #375675; paint-order: stroke; stroke: white; stroke-width: 7px; stroke-linejoin: round; }
+      .edge-label { font-size: 14px; font-weight: 700; fill: #375675; }
       .badge-text { font-size: 18px; font-weight: 700; fill: #a75a11; }
       .center { text-anchor: middle; }
       .green { fill: #e9f6ee; stroke: #438963; stroke-width: 2.5; }
@@ -61,9 +62,9 @@
   <text x="1902" y="474" class="name center">END</text>
 
   <path d="M150 465 H200" class="flow"/>
-  <path d="M450 465 H520" class="flow"/><text x="485" y="450" class="flow-label center">상담 가능</text>
-  <path d="M760 465 H840" class="flow"/><text x="800" y="450" class="flow-label center">배치 유효</text>
-  <path d="M1080 465 H1150" class="flow"/><text x="1115" y="450" class="flow-label center">근거 3장</text>
+  <path d="M450 465 H520" class="flow"/><text x="485" y="450" class="edge-label center">상담 가능</text>
+  <path d="M760 465 H840" class="flow"/><text x="800" y="450" class="edge-label center">배치 유효</text>
+  <path d="M1080 465 H1150" class="flow"/><text x="1115" y="450" class="edge-label center">근거 3장</text>
   <path d="M1390 465 H1510" class="flow"/><path d="M1760 465 H1840" class="flow"/>
   <path d="M615 400 V325" class="flow"/><text x="600" y="365" class="flow-label" text-anchor="end">호출</text>
   <path d="M665 325 V400" class="flow"/><text x="680" y="365" class="flow-label">결과</text>

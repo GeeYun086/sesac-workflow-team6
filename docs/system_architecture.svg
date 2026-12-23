@@ -12,7 +12,7 @@
       .name { font-size: 27px; font-weight: 700; }
       .name-small { font-size: 22px; font-weight: 700; }
       .detail { font-size: 19px; fill: #52657d; }
-      .tiny { font-size: 16px; fill: #52657d; }
+      .tiny { font-size: 14px; fill: #52657d; }
       .label { font-size: 17px; font-weight: 700; fill: #36516f; paint-order: stroke; stroke: #ffffff; stroke-width: 5px; stroke-linejoin: round; }
       .center { text-anchor: middle; }
       .border { fill: #ffffff; stroke: #294d72; stroke-width: 2.5; }
@@ -47,7 +47,7 @@
   <path d="M275 460 H200" class="flow"/><text x="237" y="489" class="label center">결과</text>
 
   <rect x="625" y="215" width="795" height="330" rx="20" class="border"/>
-  <text x="1022" y="254" class="name center">에이전트 그래프 · LangGraph StateGraph</text>
+  <text x="1022" y="246" class="name center">에이전트 그래프 · LangGraph StateGraph</text>
   <rect x="655" y="292" width="160" height="75" rx="12" class="green"/>
   <text x="735" y="321" class="name-small center">질문 분류</text><text x="735" y="348" class="tiny center">classify_question</text>
   <rect x="845" y="292" width="155" height="75" rx="12" class="blue"/>
