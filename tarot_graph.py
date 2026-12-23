@@ -148,16 +148,19 @@ def create_tarot_graph(
         """해석 또는 안내를 최종 답변으로 만들고 근거와 도구 표시를 붙입니다."""
         answer = state["answer"]
         if state["reading"]:
-            spread = "\n".join(
+            spread = "  \n".join(
                 f"{card['position']}: {card['name_ko']} (정방향)" for card in state["card_spread"]
             )
-            citations = "\n".join(
+            citations = "  \n".join(
                 f"{doc['name_ko']}: "
                 + ", ".join(f"[문단 {paragraph['number']}]" for paragraph in doc["paragraphs"])
                 + f" · {doc['source_url']}"
                 for doc in state["documents"]
             )
-            answer = f"[도구] 카드 배치\n{spread}\n\n{state['reading']}\n\n근거\n{citations}"
+            answer = (
+                f"[도구] 카드 배치  \n{spread}\n\n{state['reading']}\n\n근거  \n{citations}"
+                "\n\n타로 해석은 재미와 자기 성찰을 위한 참고이며, 미래를 확정하지 않습니다. 맹신하지 말고 스스로 판단해 주세요."
+            )
         return {"answer": answer, "visited": state["visited"] + ["write_response"]}
 
     graph = StateGraph(TarotState)

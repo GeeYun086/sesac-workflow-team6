@@ -27,8 +27,8 @@ class UiCardContextTests(unittest.TestCase):
         self.assertEqual([card["position"] for card in result["card_spread"]], ["과거", "현재", "미래"])
         self.assertEqual([doc["card_id"] for doc in result["documents"]], ["the-star", "the-moon", "the-sun"])
         self.assertTrue(all(doc["status"] == "found" for doc in result["documents"]))
-        self.assertEqual(result["documents"][0]["source_url"], "https://tarostarot.com/tarot-cards/the-star")
-        self.assertEqual([p["number"] for p in result["documents"][0]["paragraphs"]], [1, 2])
+        self.assertEqual(result["documents"][0]["source_url"], "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/")
+        self.assertEqual([p["number"] for p in result["documents"][0]["paragraphs"]], [18])
         self.assertEqual(result["used_tools"], ["build_spread", "get_card_context"])
         self.assertIsNone(result["notice"])
 
@@ -38,7 +38,7 @@ class UiCardContextTests(unittest.TestCase):
             result = get_ui_card_context("질문", self.cards)
         self.assertTrue(all(doc["status"] == "not_found" for doc in result["documents"]))
         self.assertIn("문서에서 찾지 못했습니다", result["notice"])
-        self.assertIn("https://tarostarot.com/tarot-card-data", result["notice"])
+        self.assertIn("https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/", result["notice"])
 
     def test_invalid_selections_are_rejected(self) -> None:
         """수량, 중복, 카드 이름과 정방향을 확인합니다."""

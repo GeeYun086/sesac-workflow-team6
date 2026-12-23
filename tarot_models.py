@@ -1,6 +1,7 @@
 """팀 프롬프트와 ChatUpstage를 상담 그래프에 연결합니다."""
 
 import json
+import os
 from collections.abc import Callable
 from pathlib import Path
 from typing import Literal
@@ -33,14 +34,15 @@ def read_prompt(path: Path) -> str:
     return content
 
 
-def create_upstage_model(model_name: str) -> ChatUpstage:
+def create_upstage_model(model_name: str | None = None) -> ChatUpstage:
     """환경 변수를 준비한 뒤 지정한 Upstage 모델을 생성합니다."""
-    if not isinstance(model_name, str) or not model_name.strip():
-        raise ValueError("모델 이름을 입력해 주세요.")
     env_path = ROOT / ".env"
     if env_path.is_file():
         load_dotenv(env_path)
-    return ChatUpstage(model=model_name)
+    selected_model = model_name if model_name is not None else os.environ.get("UPSTAGE_CHAT_MODEL", "solar-pro4")
+    if not isinstance(selected_model, str) or not selected_model.strip():
+        raise ValueError("모델 이름을 입력해 주세요.")
+    return ChatUpstage(model=selected_model)
 
 
 def create_model_providers(
@@ -78,8 +80,7 @@ def create_model_providers(
         }
         response = model.invoke(
             [
-                SystemMessage(content=read_prompt(reading_prompt)),
-                SystemMessage(content=read_prompt(persona_prompts[persona])),
+                SystemMessage(content=read_prompt(reading_prompt) + "\n\n" + read_prompt(persona_prompts[persona])),
                 HumanMessage(content=json.dumps(data, ensure_ascii=False)),
             ]
         )

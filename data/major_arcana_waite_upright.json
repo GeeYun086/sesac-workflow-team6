@@ -1,0 +1,387 @@
+{
+  "source": {
+    "title": "The Pictorial Key to the Tarot, Part III, § 3",
+    "author": "A. E. Waite",
+    "url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+    "accessed": "2026-12-23",
+    "changes": "1910년 원전의 메이저 아르카나 정방향 점술 의미를 한국어로 요약했습니다.",
+    "images": "이미지 주소는 Taro's Tarot 카드 자료에서 가져왔으며 이미지 출처는 해설 원전과 구분합니다.",
+    "image_source_url": "https://tarostarot.com/tarot-card-data"
+  },
+  "cards": [
+    {
+      "card_id": "the-fool",
+      "number": 0,
+      "name_ko": "바보",
+      "name_en": "The Fool",
+      "orientation": "upright",
+      "meaning_ko": "어리석음, 광란, 낭비, 취함, 혼란, 열광과 배신을 나타내는 것으로 기록되어 있습니다.",
+      "keywords_ko": [
+        "어리석음",
+        "지나침",
+        "혼란",
+        "배신"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/00-TheFool.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 1
+    },
+    {
+      "card_id": "the-magician",
+      "number": 1,
+      "name_ko": "마법사",
+      "name_en": "The Magician",
+      "orientation": "upright",
+      "meaning_ko": "기술과 수완, 자신감과 의지를 뜻하며, 병과 고통, 상실, 재난과 적의 계략도 함께 열거됩니다.",
+      "keywords_ko": [
+        "기술",
+        "수완",
+        "의지",
+        "시련"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/01-TheMagician.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 2
+    },
+    {
+      "card_id": "the-high-priestess",
+      "number": 2,
+      "name_ko": "여사제",
+      "name_en": "The High Priestess",
+      "orientation": "upright",
+      "meaning_ko": "비밀과 신비, 아직 드러나지 않은 미래, 침묵과 끈기, 지혜와 지식을 뜻합니다.",
+      "keywords_ko": [
+        "비밀",
+        "신비",
+        "지혜",
+        "침묵"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/02-TheHighPriestess.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 3
+    },
+    {
+      "card_id": "the-empress",
+      "number": 3,
+      "name_ko": "여황제",
+      "name_en": "The Empress",
+      "orientation": "upright",
+      "meaning_ko": "풍요와 행동, 주도성과 장수뿐 아니라 미지의 것, 은밀함, 어려움과 의심을 뜻합니다.",
+      "keywords_ko": [
+        "풍요",
+        "주도성",
+        "미지",
+        "의심"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/03-TheEmpress.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 4
+    },
+    {
+      "card_id": "the-emperor",
+      "number": 4,
+      "name_ko": "황제",
+      "name_en": "The Emperor",
+      "orientation": "upright",
+      "meaning_ko": "안정과 힘, 보호와 실현, 도움과 이성, 확신과 권위, 의지를 뜻합니다.",
+      "keywords_ko": [
+        "안정",
+        "보호",
+        "권위",
+        "의지"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/04-TheEmperor.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 5
+    },
+    {
+      "card_id": "the-hierophant",
+      "number": 5,
+      "name_ko": "교황",
+      "name_en": "The Hierophant",
+      "orientation": "upright",
+      "meaning_ko": "결혼과 동맹, 속박과 봉사를 뜻하며, 다른 해석에서는 자비와 선의, 영감과 조언자를 나타냅니다.",
+      "keywords_ko": [
+        "동맹",
+        "조언",
+        "자비",
+        "속박"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/05-TheHierophant.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 6
+    },
+    {
+      "card_id": "the-lovers",
+      "number": 6,
+      "name_ko": "연인",
+      "name_en": "The Lovers",
+      "orientation": "upright",
+      "meaning_ko": "끌림과 사랑, 아름다움, 시련의 극복을 뜻합니다.",
+      "keywords_ko": [
+        "끌림",
+        "사랑",
+        "아름다움",
+        "시련 극복"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/06-TheLovers.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 7
+    },
+    {
+      "card_id": "the-chariot",
+      "number": 7,
+      "name_ko": "전차",
+      "name_en": "The Chariot",
+      "orientation": "upright",
+      "meaning_ko": "도움과 섭리, 승리를 뜻하며 전쟁과 자만, 복수와 어려움도 함께 열거됩니다.",
+      "keywords_ko": [
+        "도움",
+        "승리",
+        "자만",
+        "어려움"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/07-TheChariot.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 8
+    },
+    {
+      "card_id": "strength",
+      "number": 8,
+      "name_ko": "힘",
+      "name_en": "Strength",
+      "orientation": "upright",
+      "meaning_ko": "힘과 활력, 행동, 용기와 관대함, 완전한 성공과 명예를 뜻합니다.",
+      "keywords_ko": [
+        "힘",
+        "용기",
+        "관대함",
+        "성공"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/08-Strength.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 9
+    },
+    {
+      "card_id": "the-hermit",
+      "number": 9,
+      "name_ko": "은둔자",
+      "name_en": "The Hermit",
+      "orientation": "upright",
+      "meaning_ko": "신중함과 조심성을 뜻하며, 배신과 속임수, 부정과 부패도 함께 열거됩니다.",
+      "keywords_ko": [
+        "신중함",
+        "조심성",
+        "배신",
+        "속임수"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/09-TheHermit.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 10
+    },
+    {
+      "card_id": "wheel-of-fortune",
+      "number": 10,
+      "name_ko": "운명의 수레바퀴",
+      "name_en": "Wheel of Fortune",
+      "orientation": "upright",
+      "meaning_ko": "운명과 행운, 성공과 상승, 기쁨을 뜻합니다.",
+      "keywords_ko": [
+        "운명",
+        "행운",
+        "성공",
+        "전환"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/10-WheelOfFortune.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 11
+    },
+    {
+      "card_id": "justice",
+      "number": 11,
+      "name_ko": "정의",
+      "name_en": "Justice",
+      "orientation": "upright",
+      "meaning_ko": "공정함과 올바름, 정직함과 집행을 뜻하며, 법에서 정당한 쪽의 승리를 나타냅니다.",
+      "keywords_ko": [
+        "공정함",
+        "정직함",
+        "정당함",
+        "판단"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/11-Justice.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 12
+    },
+    {
+      "card_id": "the-hanged-man",
+      "number": 12,
+      "name_ko": "매달린 사람",
+      "name_en": "The Hanged Man",
+      "orientation": "upright",
+      "meaning_ko": "지혜와 신중함, 분별, 시련과 희생, 직관을 뜻합니다.",
+      "keywords_ko": [
+        "지혜",
+        "신중함",
+        "시련",
+        "직관"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/12-TheHangedMan.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 13
+    },
+    {
+      "card_id": "death",
+      "number": 13,
+      "name_ko": "죽음",
+      "name_en": "Death",
+      "orientation": "upright",
+      "meaning_ko": "끝과 죽음, 파괴와 부패, 상실과 어려움을 나타내는 것으로 기록되어 있습니다.",
+      "keywords_ko": [
+        "끝",
+        "상실",
+        "파괴",
+        "변화"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/13-Death.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 14
+    },
+    {
+      "card_id": "temperance",
+      "number": 14,
+      "name_ko": "절제",
+      "name_en": "Temperance",
+      "orientation": "upright",
+      "meaning_ko": "절약과 절제, 검소함과 관리, 조정을 뜻합니다.",
+      "keywords_ko": [
+        "절제",
+        "절약",
+        "관리",
+        "조정"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/14-Temperance.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 15
+    },
+    {
+      "card_id": "the-devil",
+      "number": 15,
+      "name_ko": "악마",
+      "name_en": "The Devil",
+      "orientation": "upright",
+      "meaning_ko": "파괴와 격렬함, 비상한 노력과 힘, 피할 수 없는 운명을 뜻하며 운명이 반드시 악한 것은 아니라고 설명합니다.",
+      "keywords_ko": [
+        "격렬함",
+        "힘",
+        "노력",
+        "운명"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/15-TheDevil.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 16
+    },
+    {
+      "card_id": "the-tower",
+      "number": 16,
+      "name_ko": "탑",
+      "name_en": "The Tower",
+      "orientation": "upright",
+      "meaning_ko": "고통과 곤궁, 역경과 재난, 수치와 속임수, 파멸과 예상하지 못한 재앙을 뜻합니다.",
+      "keywords_ko": [
+        "고통",
+        "역경",
+        "속임수",
+        "예상치 못한 변화"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/16-TheTower.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 17
+    },
+    {
+      "card_id": "the-star",
+      "number": 17,
+      "name_ko": "별",
+      "name_en": "The Star",
+      "orientation": "upright",
+      "meaning_ko": "상실과 도난, 결핍과 버려짐을 뜻하며, 다른 해석에서는 희망과 밝은 전망을 나타냅니다.",
+      "keywords_ko": [
+        "상실",
+        "결핍",
+        "희망",
+        "밝은 전망"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/17-TheStar.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 18
+    },
+    {
+      "card_id": "the-moon",
+      "number": 18,
+      "name_ko": "달",
+      "name_en": "The Moon",
+      "orientation": "upright",
+      "meaning_ko": "숨겨진 적과 위험, 비방과 어둠, 두려움과 속임수, 보이지 않는 힘과 오류를 뜻합니다.",
+      "keywords_ko": [
+        "숨겨진 위험",
+        "두려움",
+        "속임수",
+        "오류"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/18-TheMoon.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 19
+    },
+    {
+      "card_id": "the-sun",
+      "number": 19,
+      "name_ko": "태양",
+      "name_en": "The Sun",
+      "orientation": "upright",
+      "meaning_ko": "물질적인 행복과 행복한 결혼, 만족을 뜻합니다.",
+      "keywords_ko": [
+        "행복",
+        "결혼",
+        "만족",
+        "풍요"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/19-TheSun.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 20
+    },
+    {
+      "card_id": "judgement",
+      "number": 20,
+      "name_ko": "심판",
+      "name_en": "Judgement",
+      "orientation": "upright",
+      "meaning_ko": "자리나 상황의 변화, 새로워짐과 결과를 뜻하며, 다른 해석에서는 소송을 통한 전면적인 손실도 언급합니다.",
+      "keywords_ko": [
+        "변화",
+        "새로워짐",
+        "결과",
+        "손실"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/20-Judgement.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 21
+    },
+    {
+      "card_id": "the-world",
+      "number": 21,
+      "name_ko": "세계",
+      "name_en": "The World",
+      "orientation": "upright",
+      "meaning_ko": "확실한 성공과 보상, 여행과 이동, 이주와 장소의 변화를 뜻합니다.",
+      "keywords_ko": [
+        "성공",
+        "보상",
+        "여행",
+        "이동"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/21-TheWorld.webp",
+      "source_url": "https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/",
+      "paragraph_number": 22
+    }
+  ]
+}

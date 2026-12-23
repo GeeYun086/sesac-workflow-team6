@@ -34,10 +34,21 @@ class TarotGraphTests(unittest.TestCase):
         self.assertEqual([card["card_id"] for card in result["card_spread"]], CARD_IDS)
         self.assertEqual([doc["card_id"] for doc in result["documents"]], CARD_IDS)
         self.assertIn("[도구]", result["answer"])
-        self.assertEqual(result["answer"].count("[문단 1]"), 3)
-        self.assertEqual(result["answer"].count("[문단 2]"), 3)
-        self.assertIn("https://tarostarot.com/tarot-cards/the-star", result["answer"])
+        self.assertIn("미래를 확정하지 않습니다", result["answer"])
+        self.assertIn("맹신하지 말고", result["answer"])
+        for number in (18, 19, 20):
+            self.assertIn(f"[문단 {number}]", result["answer"])
+        self.assertIn("https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/", result["answer"])
         self.guide.assert_not_called()
+
+    def test_future_question_reaches_card_reading_when_classified_in_scope(self) -> None:
+        """미래 질문이 상담 가능으로 분류되면 카드 근거와 주의 문구를 함께 반환합니다."""
+        self.state["question"] = "내년에 연애하니?"
+        result = self.graph.invoke(self.state)
+        self.assertIn("search_card_meaning", result["visited"])
+        self.assertIn("generate_reading", result["visited"])
+        self.assertIn("미래를 확정하지 않습니다", result["answer"])
+        self.reader.assert_called_once()
 
     def test_out_of_scope_skips_cards_and_reading(self) -> None:
         """문서 밖 질문은 카드 배치 없이 안내로 이동합니다."""
@@ -67,6 +78,16 @@ class TarotGraphTests(unittest.TestCase):
         self.assertIn("공식 시세", result["answer"])
         self.assertIn("확인하지 못했습니다", result["answer"])
 
+    def test_default_guidance_for_lottery_and_health(self) -> None:
+        """복권과 건강 질문에는 설계에 맞는 확인처를 안내합니다."""
+        self.classifier.return_value = "out_of_scope"
+        graph = tarot_graph.create_tarot_graph(self.classifier, self.reader)
+        for question, destination in (("다음 로또 번호는?", "공식 복권"), ("맞는 약은 무엇인가요?", "의료 전문가")):
+            with self.subTest(question=question):
+                self.state["question"] = question
+                self.assertIn(destination, graph.invoke(self.state)["answer"])
+        self.reader.assert_not_called()
+
     def test_default_guidance_points_to_source_for_missing_card(self) -> None:
         """카드 해설이 없으면 기본 안내에서 실제 카드 자료 원문을 제시합니다."""
         documents = get_card_context("질문", CARD_IDS)
@@ -75,7 +96,7 @@ class TarotGraphTests(unittest.TestCase):
         with patch.object(tarot_graph, "get_card_context", return_value=documents):
             result = graph.invoke(self.state)
         self.assertIn("문서에서 찾지 못했습니다", result["answer"])
-        self.assertIn("https://tarostarot.com/tarot-card-data", result["answer"])
+        self.assertIn("https://theemeraldtablet.com/books/waite-pictorial-key-tarot-1910/part-3-section-3/", result["answer"])
         self.reader.assert_not_called()
 
     def test_invalid_selection_requests_reselection(self) -> None:
