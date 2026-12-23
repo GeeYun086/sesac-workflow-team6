@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
-import tarot_ui_bridge
+from tarot_backend import tarot_ui_bridge
 
 
 class TarotUiBridgeTests(unittest.TestCase):

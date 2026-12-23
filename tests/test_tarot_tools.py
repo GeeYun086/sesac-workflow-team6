@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import tarot_tools
-from tarot_state import create_initial_state
+from tarot_backend import tarot_tools
+from tarot_backend.tarot_state import create_initial_state
 
 
 class BuildSpreadTests(unittest.TestCase):

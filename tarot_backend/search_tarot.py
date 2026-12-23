@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from typing import TypedDict
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 CARD_DATA_PATH = ROOT / "data" / "major_arcana_waite_upright.json"
 DOCUMENTS_PATH = ROOT / "data" / "docs"
 ORIENTATIONS = {"upright": "upright", "reversed": "reversed", "정방향": "upright", "역방향": "reversed"}

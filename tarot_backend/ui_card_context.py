@@ -3,10 +3,10 @@
 import json
 from typing import TypedDict
 
-from search_tarot import CARD_DATA_PATH, CardContext, get_card_context
-from tarot_guidance import guide_missing_card
-from tarot_state import SelectedCard
-from tarot_tools import CardSelectionError, build_spread
+from tarot_backend.search_tarot import CARD_DATA_PATH, CardContext, get_card_context
+from tarot_backend.tarot_guidance import guide_missing_card
+from tarot_backend.tarot_state import SelectedCard
+from tarot_backend.tarot_tools import CardSelectionError, build_spread
 
 
 class UiCardContext(TypedDict):

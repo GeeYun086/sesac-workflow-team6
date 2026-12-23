@@ -1,6 +1,6 @@
 # 타로 상담 그래프 초기 상태
 
-`tarot_state.create_initial_state(persona, category, question, card_ids)`는 화면에서 받은 페르소나, 고민 주제, 질문, 선택 순서대로 정리한 카드 ID 목록을 그래프 초기 상태로 만듭니다. 카드 ID는 `the-star`처럼 로컬 카드 데이터의 `card_id`를 사용합니다.
+`tarot_backend.tarot_state.create_initial_state(persona, category, question, card_ids)`는 화면에서 받은 페르소나, 고민 주제, 질문, 선택 순서대로 정리한 카드 ID 목록을 그래프 초기 상태로 만듭니다. 카드 ID는 `the-star`처럼 로컬 카드 데이터의 `card_id`를 사용합니다.
 
 카드는 모두 정방향이므로 각 카드에 `orientation: "upright"`를 기록합니다. 화면의 섞인 위치가 아닌 카드 고유 ID를 사용해 선택 순서를 유지합니다. 역방향을 정방향으로 자동 변환하지 않습니다.
 

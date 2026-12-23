@@ -2,7 +2,7 @@
 
 from typing import Literal, TypedDict
 
-from search_tarot import CardContext
+from tarot_backend.search_tarot import CardContext
 
 
 class SelectedCard(TypedDict):

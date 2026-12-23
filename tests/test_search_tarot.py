@@ -6,7 +6,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-import search_tarot
+from tarot_backend import search_tarot
 
 CARD_IDS = ["the-star", "the-moon", "the-sun"]
 
