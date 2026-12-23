@@ -9,4 +9,4 @@
 
 질문이 문서 범위 밖인지 판별하고 확인처를 안내하는 처리는 상담 그래프에서 수행합니다. 카드 자체는 질문 내용과 관계없이 ID로 조회합니다.
 
-`python -m unittest discover -s tests -p test_search_tarot.py`로 로컬 조회를 검사할 수 있습니다. 기존 `tarot_backend/ingest_tarot.py`는 이전 벡터 적재 코드로 남아 있으며 이 조회 기능에서 호출하지 않습니다. 해당 스크립트를 별도로 실행하면 외부 임베딩과 DB 쓰기가 발생합니다.
+`uv run python -m tarot_backend.ingest_tarot`으로 현재 로컬 자료 22장과 근거 문단을 검증할 수 있습니다. 이 명령은 외부 임베딩이나 DB 저장을 수행하지 않습니다. `python -m unittest discover -s tests -p test_search_tarot.py`로 로컬 조회 테스트도 실행할 수 있습니다.

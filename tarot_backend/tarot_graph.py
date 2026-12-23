@@ -96,7 +96,7 @@ def create_tarot_graph(
         except CardSelectionError as error:
             return {
                 "card_spread": [],
-                "answer": "선택한 카드를 확인하고 서로 다른 카드 세 장을 다시 선택해 주세요.",
+                "answer": "[도구] 선택한 카드를 확인하고 서로 다른 카드 세 장을 다시 선택해 주세요.",
                 "tool_results": state["tool_results"] + [{"tool": "build_spread", "error": str(error)}],
                 "visited": visited,
                 "used_tools": used_tools,

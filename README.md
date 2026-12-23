@@ -26,7 +26,7 @@
 - `sohyun-hue`: Streamlit 화면, 카드 선택과 페르소나 UI
 
 ### 배포 주소
-- 확인되지 않음. Streamlit Community Cloud 배포 후 주소를 기재합니다.
+- [점(占)심(心)시간](https://sesac-workflow-team6-3nchaj8ef4vebmq27yqjtv.streamlit.app/)
 
 ### 실행 방법
 1. 저장소를 내려받고 폴더로 이동한 뒤 의존성을 설치합니다. Python 3.12와 `uv`가 필요합니다.
@@ -39,7 +39,7 @@
 
 2. 저장소 최상위 `.env`에 발급받은 키를 `UPSTAGE_API_KEY` 이름으로 설정합니다. 선택적으로 `UPSTAGE_CHAT_MODEL`을 지정할 수 있으며, 지정하지 않으면 `solar-pro4`를 사용합니다. 배포 시에는 같은 이름을 Streamlit Secrets의 최상위 항목으로 설정합니다.
 
-3. 문서 적재 명령은 필요하지 않습니다. 앱이 저장소의 `data/major_arcana_waite_upright.json`과 `data/docs/major_arcana.md`를 직접 읽습니다. `tarot_backend/ingest_tarot.py`는 과거 벡터 DB 적재용 코드이며 현재 앱에서는 실행하지 않습니다.
+3. 문서 적재 명령은 필요하지 않습니다. 앱이 저장소의 `data/major_arcana_waite_upright.json`과 `data/docs/major_arcana.md`를 직접 읽습니다. 선택적으로 `uv run python -m tarot_backend.ingest_tarot`을 실행하면 현재 카드 22장과 근거 문단을 로컬에서 검증합니다.
 
 4. 앱을 실행하고 표시된 로컬 주소를 브라우저에서 엽니다.
 
@@ -51,7 +51,8 @@
 (check_log.md 의 표에서 지나야 할 노드대로 간 질문 수, 문서에 없는 질문 2개의 결과, 답을 원문이나 직접 계산한 값과 대조했을 때 틀린 사례를 적습니다. 틀린 사례가 없으면 없다고 적습니다)
 
 ### 리뷰로 고친 점
-(팀원마다 PR 번호와 AI 코드 리뷰 지적을 고친 내용을 한 줄씩, 시연 점검 지적을 고친 내용을 한 줄 적습니다)
+- 정지윤 (`GeeYun086`): PR #21 리뷰에서 지적된 구형 벡터 적재 코드를 현재 정방향 카드 22장과 근거 문단을 확인하는 로컬 검증으로 바꾸고, 카드 재선택 안내에 `[도구]` 표시를 추가했습니다. PR #24 리뷰를 확인해 카드 자료의 정방향 여부를 검증 함수에서 명시적으로 검사하고, 역방향 또는 방향 정보가 없는 카드의 검증 실패 테스트를 추가했습니다.
+
 
 ### 핵심 개념
 1. 질문 하나가 처음부터 답까지 지나는 노드를 핵심 기능마다 적으면? 다음 노드는 무엇이 정하나?
