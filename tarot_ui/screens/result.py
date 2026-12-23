@@ -1,6 +1,5 @@
 """타로 해석 결과 화면입니다."""
 import json
-import re
 from pathlib import Path
 
 import streamlit as st
@@ -11,60 +10,23 @@ from tarot_backend.tarot_tools import CardSelectionError
 from tarot_backend.tarot_ui_bridge import GENERAL_PERSONA, run_ui_consultation
 
 
-def split_reading(reading: str) -> dict[str, str] | None:
-    """도입 문장과 카드별 해석, 구분 가능한 종합 조언을 나눕니다."""
-    pattern = re.compile(
-        r"^[ \t]*(?:#{1,6}[ \t]*)?(?:\d+[.)][ \t]*)?"
-        r"(?P<bold>\*\*)?(?P<title>과거|현재|미래|종합[ \t]*(?:조언|해석))"
-        r"(?:\*\*)?[ \t]*(?:[:：\-–—](?:\*\*)?[ \t]*|(?=$))",
-        re.MULTILINE,
+def render_reading(result: dict) -> None:
+    """구조화된 해석을 고정된 네 구역에 표시합니다."""
+    st.markdown(
+        '<style>[data-testid="stMain"] [data-testid="stText"] span '
+        '{ color: #f5f0e8; line-height: 1.7; }</style>',
+        unsafe_allow_html=True,
     )
-    matches = list(pattern.finditer(reading))
-    titles = [re.sub(r"\s+", "", match.group("title")) for match in matches]
-    if titles not in (["과거", "현재", "미래"], ["과거", "현재", "미래", "종합조언"], ["과거", "현재", "미래", "종합해석"]):
-        return None
-    sections = {"도입": reading[:matches[0].start()].strip()}
-    for index, match in enumerate(matches):
-        name = "종합조언" if index == 3 else titles[index]
-        end = matches[index + 1].start() if index + 1 < len(matches) else len(reading)
-        content = reading[match.end():end].strip()
-        if match.group("bold") and match.group(0).count("**") == 1:
-            content = "**" + content
-        sections[name] = content
-    if not all(sections[name] for name in ("과거", "현재", "미래")):
-        return None
-    if len(matches) == 3:
-        advice = re.search(r"(?m)^[ \t]*(?:종합하면|종합적으로|전체적으로|종합해\s*보면)", sections["미래"])
-        if advice and sections["미래"][:advice.start()].strip():
-            sections["종합조언"] = sections["미래"][advice.start():].strip()
-            sections["미래"] = sections["미래"][:advice.start()].strip()
-    return sections
-
-
-def render_reading(result: dict, selected_cards: list[dict]) -> None:
-    """카드별 해석과 종합 조언을 구분해 표시합니다."""
-    reading = result.get("reading", "")
-    sections = split_reading(reading)
-    spread = result.get("card_spread", [])
-    if sections and len(spread) == 3:
-        if sections["도입"]:
-            st.markdown(sections["도입"])
-        for position, card in zip(("과거", "현재", "미래"), spread, strict=True):
-            st.subheader(position)
-            st.markdown(f"**{card['name_ko']} (정방향)**")
-            content = sections[position]
-            without_repeated_title = re.sub(
-                rf"^\*\*{re.escape(card['name_ko'])}\*\*[ \t]*", "", content, count=1
-            )
-            st.markdown(without_repeated_title if without_repeated_title.strip() else content)
-        if sections.get("종합조언"):
-            st.divider()
-            st.subheader("종합 조언")
-            st.markdown(sections["종합조언"])
-    else:
-        for position, card in zip(("과거", "현재", "미래"), selected_cards, strict=True):
-            st.markdown(f"**{position}: {card['name']} ({card['orientation']})**")
-        st.markdown(reading)
+    reading = result["reading"]
+    for position, key, card in zip(
+        ("과거", "현재", "미래"), ("past", "present", "future"), result["card_spread"], strict=True
+    ):
+        st.subheader(position)
+        st.markdown(f"**{card['name_ko']} (정방향)**")
+        st.text(reading[key])
+    st.divider()
+    st.subheader("종합 조언")
+    st.text(reading["advice"])
     st.caption(result["answer"].rsplit("\n\n", 1)[-1])
 
 
@@ -199,6 +161,9 @@ def render() -> None:
     key = json.dumps(
         [persona, category, question, selected_cards], ensure_ascii=False, sort_keys=True
     )
+    cached_result = st.session_state.get("consultation_result")
+    if isinstance(cached_result, dict) and isinstance(cached_result.get("reading"), str) and cached_result["reading"]:
+        clear_consultation()
     if st.session_state.get("consultation_key") != key:
         st.session_state.pop("feedback_submitted", None)
         st.session_state.consultation_key = key
@@ -234,7 +199,7 @@ def render() -> None:
                 st.image(card_image(card), width="stretch")
     st.subheader("✦ 카드가 전하는 이야기")
     if result.get("reading"):
-        render_reading(result, selected_cards)
+        render_reading(result)
     else:
         st.markdown(result["answer"])
     with st.expander("처리 정보"):

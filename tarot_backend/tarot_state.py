@@ -12,6 +12,15 @@ class SelectedCard(TypedDict):
     orientation: Literal["upright"]
 
 
+class ReadingSections(TypedDict):
+    """고정된 결과 화면에 표시할 네 가지 해석을 담습니다."""
+
+    past: str
+    present: str
+    future: str
+    advice: str
+
+
 class TarotState(TypedDict):
     """그래프가 읽고 갱신할 상담 입력과 처리 결과를 담습니다."""
 
@@ -23,7 +32,7 @@ class TarotState(TypedDict):
     card_spread: list[dict[str, str]]
     documents: list[CardContext]
     tool_results: list[dict[str, object]]
-    reading: str
+    reading: ReadingSections | None
     answer: str
     visited: list[str]
     used_tools: list[str]
@@ -54,7 +63,7 @@ def create_initial_state(
         "card_spread": [],
         "documents": [],
         "tool_results": [],
-        "reading": "",
+        "reading": None,
         "answer": "",
         "visited": [],
         "used_tools": [],

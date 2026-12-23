@@ -7,11 +7,12 @@ from langgraph.graph import END, START, StateGraph
 
 from tarot_backend.search_tarot import CardContext, get_card_context
 from tarot_backend.tarot_guidance import guide_out_of_scope
-from tarot_backend.tarot_state import TarotState
+from tarot_backend.tarot_state import ReadingSections, TarotState
 from tarot_backend.tarot_tools import CardSelectionError, build_spread
 
 Classifier = Callable[[TarotState], Literal["in_scope", "out_of_scope"]]
 TextProvider = Callable[[TarotState], str]
+ReadingProvider = Callable[[TarotState], ReadingSections]
 
 
 def validate_documents(card_ids: list[str], documents: list[CardContext]) -> None:
@@ -51,7 +52,7 @@ def validate_documents(card_ids: list[str], documents: list[CardContext]) -> Non
 
 def create_tarot_graph(
     classifier: Classifier,
-    reading_provider: TextProvider,
+    reading_provider: ReadingProvider,
     guidance_provider: TextProvider = guide_out_of_scope,
 ) -> Any:
     """분류·해석·안내 제공자를 받아 상담 그래프를 생성합니다."""
@@ -64,7 +65,7 @@ def create_tarot_graph(
             "card_spread": [],
             "documents": [],
             "tool_results": [],
-            "reading": "",
+            "reading": None,
             "answer": "",
             "visited": [],
             "used_tools": [],
@@ -77,7 +78,7 @@ def create_tarot_graph(
             "card_spread": [],
             "documents": [],
             "tool_results": [],
-            "reading": "",
+            "reading": None,
             "answer": "",
             "visited": ["classify_question"],
             "used_tools": [],
@@ -133,8 +134,10 @@ def create_tarot_graph(
     def generate_reading(state: TarotState) -> dict[str, object]:
         """제공된 해석 기능으로 카드 근거에 기반한 해석을 작성합니다."""
         reading = reading_provider(state)
-        if not isinstance(reading, str) or not reading.strip():
-            raise ValueError("카드 해석 결과가 비어 있습니다.")
+        if not isinstance(reading, dict) or set(reading) != {"past", "present", "future", "advice"} or any(
+            not isinstance(value, str) or not value.strip() for value in reading.values()
+        ):
+            raise ValueError("카드 해석 결과의 형식이 올바르지 않습니다.")
         return {"reading": reading, "visited": state["visited"] + ["generate_reading"]}
 
     def handle_out_of_scope(state: TarotState) -> dict[str, object]:
@@ -148,6 +151,11 @@ def create_tarot_graph(
         """해석 또는 안내를 최종 답변으로 만들고 근거와 도구 표시를 붙입니다."""
         answer = state["answer"]
         if state["reading"]:
+            reading = state["reading"]
+            reading_text = "\n\n".join(
+                f"{label}: {reading[key]}"
+                for label, key in (("과거", "past"), ("현재", "present"), ("미래", "future"), ("종합 조언", "advice"))
+            )
             spread = "  \n".join(
                 f"{card['position']}: {card['name_ko']} (정방향)" for card in state["card_spread"]
             )
@@ -158,7 +166,7 @@ def create_tarot_graph(
                 for doc in state["documents"]
             )
             answer = (
-                f"[도구] 카드 배치  \n{spread}\n\n{state['reading']}\n\n근거  \n{citations}"
+                f"[도구] 카드 배치  \n{spread}\n\n{reading_text}\n\n근거  \n{citations}"
                 "\n\n타로 해석은 재미와 자기 성찰을 위한 참고이며, 미래를 확정하지 않습니다. 맹신하지 말고 스스로 판단해 주세요."
             )
         return {"answer": answer, "visited": state["visited"] + ["write_response"]}
