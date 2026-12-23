@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1190" viewBox="0 0 2000 1190" role="img" aria-labelledby="title description">
+  <title id="title">점심시간 에이전트 그래프 설계</title>
+  <desc id="description">질문 분류, 카드 배치, 문서 검색과 맞춤형 해석, 문서 밖 질문 안내 및 카드 재선택 분기를 나타내는 목표 설계도입니다.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#244b74"/></marker>
+    <style>
+      text { font-family: 'Malgun Gothic', 'Apple SD Gothic Neo', sans-serif; fill: #172e4a; }
+      .title { font-size: 40px; font-weight: 700; }
+      .subtitle { font-size: 22px; fill: #61738a; }
+      .name { font-size: 27px; font-weight: 700; }
+      .detail { font-size: 19px; fill: #52667e; }
+      .small { font-size: 18px; fill: #52667e; }
+      .flow-label { font-size: 18px; font-weight: 700; fill: #375675; paint-order: stroke; stroke: white; stroke-width: 7px; stroke-linejoin: round; }
+      .badge-text { font-size: 18px; font-weight: 700; fill: #a75a11; }
+      .center { text-anchor: middle; }
+      .green { fill: #e9f6ee; stroke: #438963; stroke-width: 2.5; }
+      .blue { fill: #eef5ff; stroke: #5683b5; stroke-width: 2.5; }
+      .tool { fill: #fff; stroke: #294d72; stroke-width: 2.5; }
+      .orange { fill: #fff2e2; stroke: #d48932; stroke-width: 2; }
+      .flow { fill: none; stroke: #244b74; stroke-width: 3; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="2000" height="1190" fill="#ffffff"/>
+  <text x="50" y="65" class="title">점심시간 · 에이전트 그래프 설계</text>
+  <text x="52" y="104" class="subtitle">목표 설계  |  화면에서 페르소나·고민 주제·질문·카드 3장을 선택한 뒤 시작</text>
+  <rect x="1530" y="125" width="420" height="52" rx="12" fill="#f8fafd" stroke="#d5dfeb"/>
+  <rect x="1552" y="141" width="20" height="20" rx="4" class="green"/><text x="1581" y="158" class="small">모델 호출</text>
+  <rect x="1708" y="141" width="20" height="20" rx="4" class="tool"/><text x="1737" y="158" class="small">도구</text>
+  <rect x="1826" y="141" width="20" height="20" rx="4" class="blue"/><text x="1855" y="158" class="small">일반 처리</text>
+
+  <rect x="520" y="205" width="240" height="120" rx="16" class="tool"/>
+  <text x="640" y="250" class="name center">카드 배치 도구</text>
+  <text x="640" y="285" class="detail center">build_spread</text>
+  <rect x="840" y="205" width="240" height="120" rx="16" class="tool"/>
+  <text x="960" y="250" class="name center">문서 검색 도구</text>
+  <text x="960" y="285" class="detail center">search_documents</text>
+
+  <rect x="520" y="155" width="245" height="32" rx="16" class="orange"/>
+  <text x="642" y="177" class="badge-text center">핵심 기능 1 · 카드 배치</text>
+  <rect x="840" y="155" width="265" height="32" rx="16" class="orange"/>
+  <text x="972" y="177" class="badge-text center">핵심 기능 2 · 근거 기반 해석</text>
+
+  <rect x="25" y="430" width="125" height="70" rx="13" class="blue"/>
+  <text x="87" y="474" class="name center">START</text>
+  <rect x="200" y="400" width="250" height="130" rx="16" class="green"/>
+  <text x="325" y="446" class="name center">질문 분류</text><text x="325" y="480" class="detail center">classify_question</text>
+  <text x="325" y="510" class="small center">상담 가능 / 문서 밖</text>
+  <rect x="520" y="400" width="240" height="130" rx="16" class="blue"/>
+  <text x="640" y="446" class="name center">카드 배치</text><text x="640" y="480" class="detail center">arrange_cards</text>
+  <text x="640" y="510" class="small center">3장 · 순서 · 방향 확인</text>
+  <rect x="840" y="400" width="240" height="130" rx="16" class="blue"/>
+  <text x="960" y="446" class="name center">카드 해설 검색</text><text x="960" y="480" class="detail center">search_card_meaning</text>
+  <text x="960" y="510" class="small center">카드 ID · 방향별 근거</text>
+  <rect x="1150" y="400" width="240" height="130" rx="16" class="green"/>
+  <text x="1270" y="446" class="name center">맞춤형 해석</text><text x="1270" y="480" class="detail center">generate_reading</text>
+  <text x="1270" y="510" class="small center">페르소나 · 질문 · 근거</text>
+  <rect x="1510" y="400" width="250" height="130" rx="16" class="blue"/>
+  <text x="1635" y="446" class="name center">최종 답변 작성</text><text x="1635" y="480" class="detail center">write_response</text>
+  <text x="1635" y="510" class="small center">출처 · 도구 · 경로 표시</text>
+  <rect x="1840" y="430" width="125" height="70" rx="13" class="blue"/>
+  <text x="1902" y="474" class="name center">END</text>
+
+  <path d="M150 465 H200" class="flow"/>
+  <path d="M450 465 H520" class="flow"/><text x="485" y="450" class="flow-label center">상담 가능</text>
+  <path d="M760 465 H840" class="flow"/><text x="800" y="450" class="flow-label center">배치 유효</text>
+  <path d="M1080 465 H1150" class="flow"/><text x="1115" y="450" class="flow-label center">근거 3장</text>
+  <path d="M1390 465 H1510" class="flow"/><path d="M1760 465 H1840" class="flow"/>
+  <path d="M615 400 V325" class="flow"/><text x="600" y="365" class="flow-label" text-anchor="end">호출</text>
+  <path d="M665 325 V400" class="flow"/><text x="680" y="365" class="flow-label">결과</text>
+  <path d="M935 400 V325" class="flow"/><text x="920" y="365" class="flow-label" text-anchor="end">호출</text>
+  <path d="M985 325 V400" class="flow"/><text x="1000" y="365" class="flow-label">결과</text>
+
+  <rect x="930" y="650" width="310" height="32" rx="16" class="orange"/>
+  <text x="1085" y="672" class="badge-text center">문서 밖 질문 안내</text>
+  <rect x="930" y="700" width="310" height="120" rx="16" class="blue"/>
+  <text x="1085" y="741" class="name center">문서 밖 질문 안내</text><text x="1085" y="775" class="detail center">handle_out_of_scope</text>
+  <text x="1085" y="803" class="small center">확인 불가 설명 · 확인처 안내</text>
+  <path d="M325 530 V760 H930" class="flow"/><text x="346" y="617" class="flow-label">외부 확인 필요</text>
+  <path d="M960 530 V700" class="flow"/><text x="975" y="615" class="flow-label">한 장이라도 근거 없음</text>
+  <path d="M1240 760 H1465 V505 H1510" class="flow"/>
+  <path d="M640 530 V595 H1435 V425 H1510" class="flow"/>
+  <text x="660" y="586" class="flow-label">중복 / 수량 오류 → 재선택 안내</text>
+
+  <rect x="50" y="900" width="1900" height="205" rx="18" fill="#f7faff" stroke="#a5b9d0" stroke-width="2.5"/>
+  <text x="80" y="946" class="name">State (TypedDict) · 각 노드가 읽고 갱신하는 값</text>
+  <text x="80" y="988" class="detail">persona: str   ·   category: str   ·   question: str   ·   question_type: str</text>
+  <text x="80" y="1023" class="detail">selected_cards: list   ·   card_spread: list   ·   documents: list   ·   tool_results: list</text>
+  <text x="80" y="1058" class="detail">reading: str   ·   answer: str   ·   visited: list   ·   used_tools: list</text>
+  <text x="52" y="1152" class="subtitle">※ 그래프는 목표 설계입니다. 정·역방향 해설 및 팀 도구·화면 연동은 실제 구현 상태를 확인해 반영합니다.</text>
+</svg>
