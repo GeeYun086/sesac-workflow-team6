@@ -13,7 +13,7 @@ from langchain_postgres import PGEngine, PGVectorStore
 from langchain_upstage import UpstageEmbeddings
 from sqlalchemy.exc import ProgrammingError
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 CARD_DATA_PATH = ROOT / "data" / "major_arcana_ko.json"
 DOCUMENTS_PATH = ROOT / "data" / "docs" / "major_arcana"
 TABLE_NAME = "tarot_major_arcana_upright"

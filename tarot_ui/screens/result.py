@@ -4,8 +4,8 @@ import json
 import streamlit as st
 from tarot_ui.deck import card_image, shuffle_deck
 from tarot_ui.state import navigate, reset
-from tarot_tools import CardSelectionError
-from tarot_ui_bridge import GENERAL_PERSONA, run_ui_consultation
+from tarot_backend.tarot_tools import CardSelectionError
+from tarot_backend.tarot_ui_bridge import GENERAL_PERSONA, run_ui_consultation
 
 
 def clear_consultation() -> None:

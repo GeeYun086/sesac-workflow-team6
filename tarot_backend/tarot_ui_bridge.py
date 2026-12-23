@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-from tarot_graph import create_tarot_graph
-from tarot_models import ROOT, create_model_providers, create_upstage_model
-from tarot_state import TarotState, create_initial_state
-from ui_card_context import get_ui_card_ids
+from tarot_backend.tarot_graph import create_tarot_graph
+from tarot_backend.tarot_models import ROOT, create_model_providers, create_upstage_model
+from tarot_backend.tarot_state import TarotState, create_initial_state
+from tarot_backend.ui_card_context import get_ui_card_ids
 
 PERSONA_DESIGN_PATH = ROOT / "AGENTS.md"
 PERSONA_PROMPTS = {

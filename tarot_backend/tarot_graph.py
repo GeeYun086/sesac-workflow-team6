@@ -5,10 +5,10 @@ from typing import Any, Literal
 
 from langgraph.graph import END, START, StateGraph
 
-from search_tarot import CardContext, get_card_context
-from tarot_guidance import guide_out_of_scope
-from tarot_state import TarotState
-from tarot_tools import CardSelectionError, build_spread
+from tarot_backend.search_tarot import CardContext, get_card_context
+from tarot_backend.tarot_guidance import guide_out_of_scope
+from tarot_backend.tarot_state import TarotState
+from tarot_backend.tarot_tools import CardSelectionError, build_spread
 
 Classifier = Callable[[TarotState], Literal["in_scope", "out_of_scope"]]
 TextProvider = Callable[[TarotState], str]

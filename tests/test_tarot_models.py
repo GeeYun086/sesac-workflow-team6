@@ -8,9 +8,9 @@ from unittest.mock import MagicMock, patch
 from langchain_core.messages import AIMessage
 from langchain_upstage import ChatUpstage
 
-import tarot_models
-from tarot_graph import create_tarot_graph
-from tarot_state import TarotState, create_initial_state
+from tarot_backend import tarot_models
+from tarot_backend.tarot_graph import create_tarot_graph
+from tarot_backend.tarot_state import TarotState, create_initial_state
 
 
 class TarotModelTests(unittest.TestCase):

@@ -4,7 +4,7 @@ import json
 import unittest
 from unittest.mock import AsyncMock, MagicMock, patch
 
-import ingest_tarot
+from tarot_backend import ingest_tarot
 
 
 class IngestTarotTests(unittest.TestCase):

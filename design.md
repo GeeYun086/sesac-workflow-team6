@@ -27,14 +27,14 @@
 
 ### 카드 배치 도구
 
-- 이름: `build_spread` (`tarot_tools.py`)
+- 이름: `build_spread` (`tarot_backend/tarot_tools.py`)
 - 받는 값: `selected_cards` 목록. 메이저 아르카나 22장 중 서로 다른 카드 ID 세 개와 각 카드의 `upright` 방향을 선택 순서대로 받는다.
 - 돌려주는 값: 각 카드의 위치(과거·현재·미래), ID, 한국어 이름, 방향. 개수·중복·ID·방향이 올바르지 않으면 재선택을 안내한다.
 - 결과를 대조하는 방법: 선택 순서와 카드 ID를 JSON 자료와 비교하고 첫째·둘째·셋째가 각각 과거·현재·미래로 배치됐는지 확인한다. 결과에는 `[도구]`를 표시한다.
 
 ### 카드 해설 조회 함수
 
-- 이름: `get_card_context` (`search_tarot.py`). 그래프의 `search_card_meaning` 노드가 호출하는 로컬 조회 함수다.
+- 이름: `get_card_context` (`tarot_backend/search_tarot.py`). 그래프의 `search_card_meaning` 노드가 호출하는 로컬 조회 함수다.
 - 받는 값: 질문 문자열, 서로 다른 카드 ID 세 개, 선택적인 방향 목록. 현재 상담 흐름은 정방향만 전달한다.
 - 돌려주는 값: 선택 순서별 카드 이름, 조회 상태, 방향, 출처 주소, 문서 경로, 확인된 문단 번호와 내용.
 - 결과를 대조하는 방법: `data/major_arcana_waite_upright.json`과 `data/docs/major_arcana.md`에서 카드 ID·이름·문단 번호·본문·출처가 일치하는지 확인한다. 답변의 출처에는 `[문단 N]`을 표시한다.
@@ -104,6 +104,8 @@ flowchart LR
 
 | 이름 | 맡은 기능 | 브랜치 이름 | 만드는 파일 |
 |---|---|---|---|
-| 박태원 | | | |
-| 정지윤 | | | |
-| 전소현 | | | |
+| 박태원 | 타로 상담 마스터·페르소나 프롬프트 작성, 평가 질문 50개와 시연 점검 기준 정리 | `docs/tarot-master-prompt`<br>`docs/tarot-evaluation`<br>`docs/tarot-persona-prompts` (진행 중) | `prompts/tarot_master_prompt_v3.md`<br>`docs/tarot_eval_50_v3.md`, `check_log.md`<br>`prompts/general.md`, `prompts/park.md`, `prompts/yoo.md` (진행 중) |
+| 정지윤 | 카드 데이터와 해설 조회, 카드 배치 도구, 상담 그래프·모델·화면 연결, 구조도와 팀 작업 규칙 | `docs/team-guidelines`<br>`feat/tarot-card-data`, `feat/tarot-rag-documents`, `feat/local-card-lookup`<br>`docs/system-architecture`, `docs/agent-graph`, `fix/diagram-labels`<br>`feat/tarot-graph-state`, `feat/tarot-agent-workflow`<br>`feat/ui-card-context`, `feat/tarot-graph-ui`, `feat/backend-organization` | `data/major_arcana_ko.json`, `data/major_arcana_waite_upright.json`, `data/docs/`, `data/tarot_ingest_guide.md`<br>`tarot_backend/` (카드 조회·배치·그래프·모델·화면 연결 및 이전 적재 코드)<br>`tarot_ui/screens/result.py`<br>`prompts/classify_question.md`, `prompts/generate_reading.md`, `prompts/persona_*.md`<br>`docs/system_architecture.*`, `docs/agent_graph.*`, `docs/graph_state.md`, `design.md`, `AGENTS.md`, `tests/` |
+| 전소현 | Streamlit 화면과 카드 선택·페르소나 UI 구현, 서비스 기획·페르소나 설계 | `feature/tarot-ui`, `feature/tarot-ui-update`, `feature/tarot-ui-update2`<br>`fix/card-selection-click`, `fix/persona-hover-match` | `app.py`, `tarot_ui/screens/`, `tarot_ui/deck.py`, `tarot_ui/state.py`<br>`tarot_ui/assets/`, `tarot_ui/components/card_fan/index.html`<br>`design.md`, `AGENTS.md` |
+
+브랜치와 파일은 GitHub PR 및 커밋에서 확인한 주요 작업 기준이다. 진행 중으로 표시한 브랜치는 아직 main에 머지되지 않았다. 공유 파일은 여러 팀원이 함께 수정했다.

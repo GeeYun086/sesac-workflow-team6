@@ -2,8 +2,8 @@
 
 import json
 
-from search_tarot import CARD_DATA_PATH
-from tarot_state import SelectedCard
+from tarot_backend.search_tarot import CARD_DATA_PATH
+from tarot_backend.tarot_state import SelectedCard
 
 POSITIONS = ("과거", "현재", "미래")
 
