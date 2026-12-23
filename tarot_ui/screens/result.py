@@ -50,12 +50,37 @@ def show_feedback() -> None:
             border-color: #8055d9;
             color: #f5f0e8;
         }
+        [data-testid="stDialog"] .feedback_bubble {
+            position: relative;
+            padding: 0.9rem 1rem;
+            background: #4b3479;
+            border: 1px solid #a985ec;
+            border-radius: 16px;
+            color: #f5f0e8;
+            line-height: 1.6;
+            word-break: keep-all;
+        }
+        [data-testid="stDialog"] .feedback_bubble::after {
+            content: "";
+            position: absolute;
+            right: -9px;
+            top: 50%;
+            width: 16px;
+            height: 16px;
+            background: #4b3479;
+            border-top: 1px solid #a985ec;
+            border-right: 1px solid #a985ec;
+            transform: translateY(-50%) rotate(45deg);
+        }
         </style>""",
         unsafe_allow_html=True,
     )
     message, cat = st.columns([3, 1], vertical_alignment="center")
     with message:
-        st.write("더 나은 서비스를 위해 피드백을 남겨주세요!")
+        st.markdown(
+            '<div class="feedback_bubble">더 나은 서비스를 위해 피드백을 남겨주세요!</div>',
+            unsafe_allow_html=True,
+        )
     with cat:
         st.image(str(image_path), width="stretch")
     st.info("피드백 화면 미리보기입니다. 입력한 내용은 아직 저장되거나 전달되지 않습니다.")
