@@ -1,0 +1,347 @@
+{
+  "source": {
+    "title": "Taro's Tarot 카드 데이터",
+    "url": "https://tarostarot.com/tarot-card-data",
+    "data_url": "https://tarostarot.com/tarot-card-data/tarot-cards.json",
+    "version": "1.0.3",
+    "updated": "2026-12-13",
+    "accessed": "2026-12-22",
+    "license": "CC BY 4.0",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/",
+    "attribution": "Tarot card data by Taro's Tarot (https://tarostarot.com/tarot-card-data), CC BY 4.0",
+    "changes": "메이저 아르카나 22장의 정방향 뜻과 일부 키워드를 한국어로 번역·편집했습니다.",
+    "images": "제공자는 1909년 라이더-웨이트-스미스 카드 이미지가 퍼블릭 도메인이라고 안내합니다. 이미지 제공처와 사용 조건은 원본 자료를 확인하세요."
+  },
+  "cards": [
+    {
+      "card_id": "the-fool",
+      "number": 0,
+      "name_ko": "바보",
+      "name_en": "The Fool",
+      "orientation": "upright",
+      "meaning_ko": "새로운 시작과 무한한 가능성, 미지의 세계를 향해 믿음을 갖고 내딛는 도약을 뜻합니다.",
+      "keywords_ko": [
+        "새로운 시작",
+        "가능성",
+        "모험"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/00-TheFool.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-fool"
+    },
+    {
+      "card_id": "the-magician",
+      "number": 1,
+      "name_ko": "마법사",
+      "name_en": "The Magician",
+      "orientation": "upright",
+      "meaning_ko": "집중한 의지로 현실을 만들어 내는 실현의 힘과 자원을 활용하는 능력을 뜻합니다.",
+      "keywords_ko": [
+        "실현",
+        "의지력",
+        "자원 활용"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/01-TheMagician.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-magician"
+    },
+    {
+      "card_id": "the-high-priestess",
+      "number": 2,
+      "name_ko": "여사제",
+      "name_en": "The High Priestess",
+      "orientation": "upright",
+      "meaning_ko": "직관을 믿고 겉으로 드러난 것 너머에서 숨겨진 진실과 내면의 지혜를 찾는 것을 뜻합니다.",
+      "keywords_ko": [
+        "직관",
+        "내면의 지혜",
+        "숨겨진 진실"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/02-TheHighPriestess.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-high-priestess"
+    },
+    {
+      "card_id": "the-empress",
+      "number": 3,
+      "name_ko": "여황제",
+      "name_en": "The Empress",
+      "orientation": "upright",
+      "meaning_ko": "풍요와 보살핌, 생명력, 창조적인 일들이 번성하는 것을 뜻합니다.",
+      "keywords_ko": [
+        "풍요",
+        "보살핌",
+        "창조성"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/03-TheEmpress.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-empress"
+    },
+    {
+      "card_id": "the-emperor",
+      "number": 4,
+      "name_ko": "황제",
+      "name_en": "The Emperor",
+      "orientation": "upright",
+      "meaning_ko": "권위와 체계, 리더십, 혼란 속에 질서를 세우는 것을 뜻합니다.",
+      "keywords_ko": [
+        "권위",
+        "체계",
+        "리더십"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/04-TheEmperor.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-emperor"
+    },
+    {
+      "card_id": "the-hierophant",
+      "number": 5,
+      "name_ko": "교황",
+      "name_en": "The Hierophant",
+      "orientation": "upright",
+      "meaning_ko": "전통적인 가치와 정신적 인도, 교육, 확립된 체계를 따르는 것을 뜻합니다.",
+      "keywords_ko": [
+        "전통",
+        "가르침",
+        "인도"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/05-TheHierophant.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-hierophant"
+    },
+    {
+      "card_id": "the-lovers",
+      "number": 6,
+      "name_ko": "연인",
+      "name_en": "The Lovers",
+      "orientation": "upright",
+      "meaning_ko": "사랑과 조화, 동반 관계, 서로 다른 길이나 가치 사이의 중요한 선택을 뜻합니다.",
+      "keywords_ko": [
+        "사랑",
+        "조화",
+        "선택"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/06-TheLovers.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-lovers"
+    },
+    {
+      "card_id": "the-chariot",
+      "number": 7,
+      "name_ko": "전차",
+      "name_en": "The Chariot",
+      "orientation": "upright",
+      "meaning_ko": "의지력과 결단력, 상반된 힘을 다스리는 능력을 통해 얻는 승리를 뜻합니다.",
+      "keywords_ko": [
+        "의지력",
+        "결단력",
+        "승리"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/07-TheChariot.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-chariot"
+    },
+    {
+      "card_id": "strength",
+      "number": 8,
+      "name_ko": "힘",
+      "name_en": "Strength",
+      "orientation": "upright",
+      "meaning_ko": "내면의 힘과 용기, 인내와 사랑으로 어려움을 극복하는 힘을 뜻합니다.",
+      "keywords_ko": [
+        "내면의 힘",
+        "용기",
+        "인내"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/08-Strength.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/strength"
+    },
+    {
+      "card_id": "the-hermit",
+      "number": 9,
+      "name_ko": "은둔자",
+      "name_en": "The Hermit",
+      "orientation": "upright",
+      "meaning_ko": "자신의 내면을 살피고 지혜를 찾으며 홀로 성찰하는 시간이 필요함을 뜻합니다.",
+      "keywords_ko": [
+        "성찰",
+        "내면의 지혜",
+        "고독"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/09-TheHermit.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-hermit"
+    },
+    {
+      "card_id": "wheel-of-fortune",
+      "number": 10,
+      "name_ko": "운명의 수레바퀴",
+      "name_en": "Wheel of Fortune",
+      "orientation": "upright",
+      "meaning_ko": "삶의 전환점과 행운, 운명과의 조화를 뜻합니다.",
+      "keywords_ko": [
+        "전환점",
+        "행운",
+        "변화"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/10-WheelOfFortune.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/wheel-of-fortune"
+    },
+    {
+      "card_id": "justice",
+      "number": 11,
+      "name_ko": "정의",
+      "name_en": "Justice",
+      "orientation": "upright",
+      "meaning_ko": "균형과 공정함, 책임, 원인과 결과의 작용을 뜻합니다.",
+      "keywords_ko": [
+        "균형",
+        "공정함",
+        "책임"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/11-Justice.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/justice"
+    },
+    {
+      "card_id": "the-hanged-man",
+      "number": 12,
+      "name_ko": "매달린 사람",
+      "name_en": "The Hanged Man",
+      "orientation": "upright",
+      "meaning_ko": "내려놓고 기다리는 과정에서 새로운 관점을 얻는 것과 수용 및 희생을 뜻합니다.",
+      "keywords_ko": [
+        "내려놓기",
+        "기다림",
+        "새로운 관점"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/12-TheHangedMan.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-hanged-man"
+    },
+    {
+      "card_id": "death",
+      "number": 13,
+      "name_ko": "죽음",
+      "name_en": "Death",
+      "orientation": "upright",
+      "meaning_ko": "변화와 필요한 끝맺음, 삶의 새로운 단계로 다시 태어나는 것을 뜻합니다.",
+      "keywords_ko": [
+        "변화",
+        "끝맺음",
+        "재탄생"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/13-Death.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/death"
+    },
+    {
+      "card_id": "temperance",
+      "number": 14,
+      "name_ko": "절제",
+      "name_en": "Temperance",
+      "orientation": "upright",
+      "meaning_ko": "균형과 절도, 인내, 서로 반대되는 힘의 조화로운 결합을 뜻합니다.",
+      "keywords_ko": [
+        "균형",
+        "절도",
+        "조화"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/14-Temperance.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/temperance"
+    },
+    {
+      "card_id": "the-devil",
+      "number": 15,
+      "name_ko": "악마",
+      "name_en": "The Devil",
+      "orientation": "upright",
+      "meaning_ko": "물질적 욕망에 얽매임과 유혹, 갇혀 있다는 환상을 뜻합니다.",
+      "keywords_ko": [
+        "속박",
+        "유혹",
+        "물질적 욕망"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/15-TheDevil.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-devil"
+    },
+    {
+      "card_id": "the-tower",
+      "number": 16,
+      "name_ko": "탑",
+      "name_en": "The Tower",
+      "orientation": "upright",
+      "meaning_ko": "갑작스러운 변화와 정신적 각성, 잘못된 기반이 무너지면서 얻는 해방을 뜻합니다.",
+      "keywords_ko": [
+        "갑작스러운 변화",
+        "각성",
+        "해방"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/16-TheTower.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-tower"
+    },
+    {
+      "card_id": "the-star",
+      "number": 17,
+      "name_ko": "별",
+      "name_en": "The Star",
+      "orientation": "upright",
+      "meaning_ko": "희망과 영감, 정신적 인도, 어려운 시기 뒤에 믿음이 되살아나는 것을 뜻합니다.",
+      "keywords_ko": [
+        "희망",
+        "영감",
+        "회복"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/17-TheStar.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-star"
+    },
+    {
+      "card_id": "the-moon",
+      "number": 18,
+      "name_ko": "달",
+      "name_en": "The Moon",
+      "orientation": "upright",
+      "meaning_ko": "환상과 직관, 무의식적인 두려움, 불확실한 상황을 헤쳐 나가는 것을 뜻합니다.",
+      "keywords_ko": [
+        "환상",
+        "직관",
+        "불확실성"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/18-TheMoon.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-moon"
+    },
+    {
+      "card_id": "the-sun",
+      "number": 19,
+      "name_ko": "태양",
+      "name_en": "The Sun",
+      "orientation": "upright",
+      "meaning_ko": "기쁨과 성공, 활력, 행복과 깨달음의 성취를 뜻합니다.",
+      "keywords_ko": [
+        "기쁨",
+        "성공",
+        "활력"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/19-TheSun.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-sun"
+    },
+    {
+      "card_id": "judgement",
+      "number": 20,
+      "name_ko": "심판",
+      "name_en": "Judgement",
+      "orientation": "upright",
+      "meaning_ko": "정신적 재탄생과 내면의 부름, 더 높은 목적에 대한 각성과 영적인 평가를 뜻합니다.",
+      "keywords_ko": [
+        "재탄생",
+        "내면의 부름",
+        "각성"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/20-Judgement.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/judgement"
+    },
+    {
+      "card_id": "the-world",
+      "number": 21,
+      "name_ko": "세계",
+      "name_en": "The World",
+      "orientation": "upright",
+      "meaning_ko": "완성과 충족, 목표의 성취, 우주적 의식을 뜻합니다.",
+      "keywords_ko": [
+        "완성",
+        "성취",
+        "통합"
+      ],
+      "image_url": "https://cdn.tarostarot.com/cards/21-TheWorld.webp",
+      "source_url": "https://tarostarot.com/tarot-cards/the-world"
+    }
+  ]
+}
