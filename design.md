@@ -84,9 +84,12 @@ flowchart LR
 - 현재 모델에는 `prompts/classify_question.md`, `prompts/generate_reading.md`와 선택한 말투 파일을 전달한다. 기본 모델은 `solar-pro4`이며 환경 변수로 변경할 수 있다. `prompts/tarot_master_prompt_v3.md`는 별도 설계 문서로 현재 실행 경로에서 읽지 않는다.
 - 화면과 내부 페르소나 선택값, `AGENTS.md` 표는 노홍철로 일치한다. 이름 일치 변경은 PR #33, 말투 지침 보완은 PR #32로 메인에 반영됐으며 음성 기능은 아직 구현되지 않았다.
 - [시연 기록](check_log.md)에는 최초 실행과 말투 지침 보완 후 실행을 각각 기록한다. 두 실행은 카드 ID를 고정한 그래프 검증이며 6건 전체의 UI 시연은 아니다. 생성 결과의 말투·분량은 매번 달라질 수 있다.
-- 이전 설계 그림: [전체 시스템 구조도](docs/system_architecture.png)는 피드백 저장이 추가되기 전에 작성됐다.
 
 ## 7. 에이전트 그래프 설계
+
+![에이전트 그래프 구조도](docs/agent_graph.png)
+
+그림의 ‘연동은 별도 구현’이라는 안내는 설계 당시 기준이며, 현재는 화면과 그래프가 연결되어 있다.
 
 | 노드 | 하는 일 |
 |---|---|
@@ -96,6 +99,9 @@ flowchart LR
 | `generate_reading` | 핵심 기능 2. 세 카드의 근거가 모두 있으면 ChatUpstage가 질문과 선택한 말투에 맞춰 해석한다. |
 | `handle_out_of_scope` | 문서 밖 질문 또는 카드 근거 누락을 안내하고 확인처를 제시한다. |
 | `write_response` | 해석에는 카드 배치 `[도구]`와 출처 `[문단 N]`을 붙이고, 안내 경로에서는 안내문을 답변으로 쓴다. |
+
+<details>
+<summary>노드별 분기와 도구 호출을 Mermaid로 보기</summary>
 
 ```mermaid
 flowchart LR
@@ -113,11 +119,12 @@ flowchart LR
     S -. 호출 .-> D[get_card_context<br/>카드 해설 조회]
 ```
 
+</details>
+
 - 공통 상태 `TarotState`: `persona`, `category`, `question`, `question_type`, `selected_cards`, `card_spread`, `documents`, `tool_results`, `reading`, `answer`, `visited`, `used_tools`.
 - 피드백 저장은 최종 답변 이후 화면에서 처리하므로 위 그래프의 노드와 상태에 포함하지 않는다.
 - 모델·자료 파일 오류는 문서 밖 질문으로 바꾸지 않고 화면에서 연결 오류와 재시도를 안내한다.
 - 구조를 고른 까닭: 카드 배치와 근거 확인을 먼저 수행하고, 자료가 모두 확인된 경우에만 맞춤형 해석을 제공하기 위해서다.
-- 기존 참고 그림: [에이전트 그래프 구조도](docs/agent_graph.png). 그림의 '연동은 별도 구현'이라는 안내는 작성 당시 기준이다.
 
 ## 8. 역할
 
