@@ -59,6 +59,21 @@ class UiResultTests(unittest.TestCase):
         self.assertIn("build_spread", text)
         self.assertIn("get_card_context", text)
 
+    def test_card_evidence_matches_reading_order(self) -> None:
+        """각 해설에 사용된 요약과 원문을 선택 순서대로 한 번씩 표시합니다."""
+        result = graph_result()
+        with patch("tarot_ui.screens.result.run_ui_consultation", return_value=result):
+            app = create_result_app().run()
+        self.assertFalse(app.exception)
+        self.assertEqual([item.label for item in app.expander], ["해설 근거 보기"] * 3 + ["처리 정보"])
+        for index, doc in enumerate(result["documents"]):
+            content = "\n".join(item.value for item in app.expander[index].markdown)
+            for paragraph in doc["paragraphs"]:
+                self.assertIn(f"한국어 요약 · [문단 {paragraph['number']}]", content)
+                self.assertIn(paragraph["text"], content)
+            self.assertIn(f"]({doc['source_url']})", content)
+        self.assertNotIn("[문단", "\n".join(item.value for item in app.expander[3].markdown))
+
     def test_selected_persona_reaches_full_card_reading(self) -> None:
         """화면의 세 모드가 각 말투 지침과 카드 근거를 함께 모델에 전달합니다."""
         modes = (
@@ -116,6 +131,7 @@ class UiResultTests(unittest.TestCase):
         self.assertIn("확인하지 못했습니다", text)
         self.assertIn("handle_out_of_scope", text)
         self.assertNotIn("[문단 18]", text)
+        self.assertEqual([item.label for item in app.expander], ["처리 정보"])
 
     def test_model_text_cannot_change_fixed_sections(self) -> None:
         """모델이 제목 모양을 반환해도 정해진 구역과 글자 형식을 유지합니다."""

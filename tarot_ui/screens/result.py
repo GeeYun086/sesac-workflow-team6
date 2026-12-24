@@ -19,12 +19,18 @@ def render_reading(result: dict) -> None:
         unsafe_allow_html=True,
     )
     reading = result["reading"]
-    for position, key, card in zip(
-        ("과거", "현재", "미래"), ("past", "present", "future"), result["card_spread"], strict=True
+    for position, key, card, doc in zip(
+        ("과거", "현재", "미래"), ("past", "present", "future"),
+        result["card_spread"], result["documents"], strict=True,
     ):
         st.subheader(position)
         st.markdown(f"**{card['name_ko']} (정방향)**")
         st.text(reading[key])
+        with st.expander("해설 근거 보기"):
+            for paragraph in doc["paragraphs"]:
+                st.markdown(f"**한국어 요약 · [문단 {paragraph['number']}]**")
+                st.markdown(paragraph["text"])
+            st.markdown(f"**원문** · [The Pictorial Key to the Tarot]({doc['source_url']})")
     st.divider()
     st.subheader("종합 조언")
     st.text(reading["advice"])
@@ -216,18 +222,12 @@ def render_result(result: dict) -> None:
 
 
 def render_process_info(result: dict) -> None:
-    """카드 배치와 근거, 실행 경로를 접어서 표시합니다."""
+    """카드 배치와 실행 경로를 접어서 표시합니다."""
     with st.expander("처리 정보"):
         if result.get("reading"):
             st.markdown("**[도구] 카드 배치**  \n" + "  \n".join(
                 f"{card['position']}: {card['name_ko']} (정방향)"
                 for card in result.get("card_spread", [])
-            ))
-            st.markdown("**근거**  \n" + "  \n".join(
-                f"{doc['name_ko']}: "
-                + ", ".join(f"[문단 {paragraph['number']}]" for paragraph in doc["paragraphs"])
-                + f" · {doc['source_url']}"
-                for doc in result.get("documents", [])
             ))
         st.write("지난 노드: " + (" → ".join(result["visited"]) or "없음"))
         st.write("호출한 도구: " + (", ".join(result["used_tools"]) or "없음"))
