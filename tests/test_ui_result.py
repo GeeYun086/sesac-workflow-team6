@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+from openai import APIConnectionError, APITimeoutError, AuthenticationError
 from streamlit.testing.v1 import AppTest
 
 from tarot_backend.tarot_graph import create_tarot_graph
@@ -168,6 +169,22 @@ class UiResultTests(unittest.TestCase):
         self.assertEqual(app.session_state["selected_cards"], [])
         with self.assertRaises(KeyError):
             app.session_state["consultation_key"]
+
+    def test_api_error_guidance(self) -> None:
+        """인증 실패와 시간 초과, 연결 실패를 구분하고 내부 오류는 숨깁니다."""
+        request = MagicMock()
+        response = MagicMock(status_code=401, request=request)
+        for error, guidance in (
+            (APITimeoutError(request), "응답 시간"),
+            (AuthenticationError("민감한 오류 내용", response=response, body=None), "관리자에게 문의"),
+            (APIConnectionError(message="민감한 오류 내용", request=request), "서버에 연결"),
+        ):
+            with self.subTest(error=type(error).__name__):
+                with patch("tarot_ui.screens.result.run_ui_consultation", side_effect=error):
+                    app = create_result_app().run()
+                self.assertFalse(app.exception)
+                self.assertIn(guidance, app.error[0].value)
+                self.assertNotIn("민감한 오류 내용", app.error[0].value)
 
     def test_failure_can_be_retried_without_exposing_error(self) -> None:
         """연결 오류의 상세 내용은 숨기고 명시적으로 재시도할 수 있습니다."""

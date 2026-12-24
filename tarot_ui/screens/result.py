@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import streamlit as st
+from openai import APIConnectionError, APITimeoutError, AuthenticationError
 from tarot_ui.deck import card_image, shuffle_deck
 from tarot_ui.state import navigate, reset
 from tarot_backend.feedback_store import save_feedback
@@ -171,8 +172,14 @@ def run_consultation() -> None:
                 )
         except CardSelectionError:
             st.session_state.consultation_error = "카드를 확인하고 서로 다른 카드 세 장을 다시 선택해 주세요."
+        except (APITimeoutError, TimeoutError):
+            st.session_state.consultation_error = "상담 응답 시간이 길어지고 있어요. 잠시 후 다시 시도해 주세요."
+        except AuthenticationError:
+            st.session_state.consultation_error = "상담 서비스 인증에 문제가 발생했어요. 관리자에게 문의해 주세요."
+        except (APIConnectionError, ConnectionError):
+            st.session_state.consultation_error = "상담 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요."
         except Exception:
-            st.session_state.consultation_error = "상담 결과를 불러오지 못했습니다. 설정과 연결 상태를 확인하고 다시 시도해 주세요."
+            st.session_state.consultation_error = "상담 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
 
 
 def redraw_cards() -> None:
