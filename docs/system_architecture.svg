@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1320" viewBox="0 0 2000 1320" role="img" aria-labelledby="title description">
   <title id="title">점심시간 AI 타로 상담 서비스 전체 시스템 구조도</title>
-  <desc id="description">사용자와 Streamlit 화면, LangGraph, 카드 배치 도구, 로컬 카드 자료와 Upstage 모델의 연결을 보여 주는 목표 설계도입니다.</desc>
+  <desc id="description">사용자와 Streamlit 화면, LangGraph, 카드 배치 도구, 로컬 카드 자료와 Upstage 모델의 연결을 보여 주는 목표 설계도입니다. 결과 화면에서 제출한 피드백은 Supabase에 저장합니다.</desc>
   <defs>
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10Z" fill="#254d78"/></marker>
     <marker id="orange-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="#c97921"/></marker>
@@ -88,6 +88,13 @@
   <rect x="1540" y="225" width="390" height="130" rx="18" class="green"/>
   <text x="1735" y="275" class="name center">ChatUpstage</text><text x="1735" y="312" class="detail center">질문 분류 · 맞춤형 해석</text>
   <path d="M1420 275 H1540" class="both"/><text x="1480" y="261" class="label center">모델 호출</text>
+
+  <rect x="1540" y="455" width="390" height="150" rx="18" class="green"/>
+  <text x="1735" y="502" class="name center">Supabase · 피드백 저장</text>
+  <text x="1735" y="539" class="detail center">tarot_feedback</text>
+  <text x="1735" y="573" class="detail center">만족도 · 개선 항목 · 추가 의견</text>
+  <path d="M535 300 V200 H1960 V530 H1930" class="flow"/>
+  <text x="1022" y="187" class="label center">결과 화면에서 피드백 제출 · save_feedback</text>
 
   <rect x="1045" y="853" width="340" height="75" rx="15" class="blue"/>
   <text x="1215" y="883" class="name-small center">앱의 로컬 카드 자료</text>

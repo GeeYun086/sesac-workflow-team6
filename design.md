@@ -51,7 +51,10 @@
 
 ![피드백 저장을 포함한 전체 시스템 구조도](docs/system_architecture_feedback.png)
 
-그림은 주요 구성 요소와 피드백 저장 경로를 간략하게 표시한다. 상세 연결은 아래 구조도를 참고한다.
+[구조도 원본 보기](docs/system_architecture.svg)
+
+<details>
+<summary>화면 연결과 환경 변수 상세 보기</summary>
 
 ```mermaid
 flowchart LR
@@ -71,6 +74,8 @@ flowchart LR
     E[환경 변수<br/>로컬 .env 또는 Streamlit Secrets] -.-> M
     E -.->|SUPABASE_URL<br/>SUPABASE_PUBLISHABLE_KEY| F
 ```
+
+</details>
 
 - 카드 해설은 벡터 DB나 임베딩 없이 카드 ID로 로컬 자료에서 조회한다. 카드 자료는 웨이트 원문의 정방향 해설을 요약한 22개 문단이다.
 - 피드백은 상담 그래프의 노드가 아니다. 결과 화면의 제출 버튼이 `tarot_backend/feedback_store.py`의 `save_feedback`을 호출해 Supabase `tarot_feedback` 테이블에 저장한다.
