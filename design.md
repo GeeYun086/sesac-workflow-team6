@@ -7,6 +7,7 @@
 - 해결할 문제: 연애, 진로, 금전, 인간관계 등 일상의 고민을 혼자 정리하고 앞으로 어떤 선택을 할지 방향을 잡기 어렵다.
 - 핵심 기능 1: 고민 주제와 질문을 입력하고 메이저 아르카나 22장 중 세 장을 고르면 선택 순서에 따라 과거·현재·미래의 카드와 방향을 보여 준다.
 - 핵심 기능 2: AI가 카드별 해설을 찾아 과거의 경험, 현재 살펴볼 점, 앞으로 가능한 선택을 설명하고 오늘 해 볼 행동 한 가지를 제안한다.
+- 부가 기능: 결과 화면에서 사용자가 만족도와 개선 의견을 제출하면 Supabase에 저장한다.
 
 ## 2. 문서
 - 이름: A. E. Waite, The Pictorial Key to the Tarot, 제3부 §3 「The Greater Arcana and Their Divinatory Meanings」
@@ -59,16 +60,22 @@ flowchart LR
     G -->|질문 분류와 해석| M[ChatUpstage]
     P[분류·해석·말투 프롬프트<br/>prompts/*.md] --> M
     G -->|답변, 근거, 실행 경로| UI
+    UI -->|결과 화면의 피드백 제출| F[피드백 저장<br/>save_feedback]
+    F -->|만족도 · 개선 항목 · 의견<br/>상담가 · 고민 주제| DB[(Supabase<br/>tarot_feedback)]
     UI --> U
     C[Streamlit Community Cloud<br/>배포 대상] -.-> UI
     E[환경 변수<br/>로컬 .env 또는 Streamlit Secrets] -.-> M
+    E -.->|SUPABASE_URL<br/>SUPABASE_PUBLISHABLE_KEY| F
 ```
 
 - 카드 해설은 벡터 DB나 임베딩 없이 카드 ID로 로컬 자료에서 조회한다. 카드 자료는 웨이트 원문의 정방향 해설을 요약한 22개 문단이다.
+- 피드백은 상담 그래프의 노드가 아니다. 결과 화면의 제출 버튼이 `tarot_backend/feedback_store.py`의 `save_feedback`을 호출해 Supabase `tarot_feedback` 테이블에 저장한다.
+- 만족도 1~5점은 필수이고 개선 항목은 복수 선택, 추가 의견은 300자 이내 선택 입력이다. 선택한 상담가와 고민 주제도 저장하며, 질문과 상담 답변 전문은 저장하지 않는다. 제출 시각은 DB가 기록한다.
+- 피드백 테이블의 RLS와 권한 설정은 `feedback_schema.sql`에 정리되어 있다. 비로그인 사용자는 피드백을 추가할 수 있지만 테이블 내용을 조회·수정·삭제할 수 없다. 제출 실패 시 화면에서 재시도를 안내한다.
 - 현재 모델에는 `prompts/classify_question.md`, `prompts/generate_reading.md`와 선택한 말투 파일을 전달한다. 기본 모델은 `solar-pro4`이며 환경 변수로 변경할 수 있다. `prompts/tarot_master_prompt_v3.md`는 별도 설계 문서로 현재 실행 경로에서 읽지 않는다.
 - 화면과 내부 페르소나 선택값, `AGENTS.md` 표는 노홍철로 일치한다. 이름 일치 변경은 PR #33, 말투 지침 보완은 PR #32로 메인에 반영됐으며 음성 기능은 아직 구현되지 않았다.
 - [시연 기록](check_log.md)에는 최초 실행과 말투 지침 보완 후 실행을 각각 기록한다. 두 실행은 카드 ID를 고정한 그래프 검증이며 6건 전체의 UI 시연은 아니다. 생성 결과의 말투·분량은 매번 달라질 수 있다.
-- 기존 참고 그림: [전체 시스템 구조도](docs/system_architecture.png). 그림의 '연결은 별도 구현'이라는 안내는 작성 당시 기준이며, 이 브랜치에서 화면과 그래프를 연결했다.
+- 기존 참고 그림: [전체 시스템 구조도](docs/system_architecture.png)는 이전 설계 당시의 그림으로 피드백 저장과 현재 연결 상태가 반영되지 않았다. 최신 구조는 위 Mermaid 그림을 기준으로 한다.
 
 ## 7. 에이전트 그래프 설계
 
@@ -98,6 +105,7 @@ flowchart LR
 ```
 
 - 공통 상태 `TarotState`: `persona`, `category`, `question`, `question_type`, `selected_cards`, `card_spread`, `documents`, `tool_results`, `reading`, `answer`, `visited`, `used_tools`.
+- 피드백 저장은 최종 답변 이후 화면에서 처리하므로 위 그래프의 노드와 상태에 포함하지 않는다.
 - 모델·자료 파일 오류는 문서 밖 질문으로 바꾸지 않고 화면에서 연결 오류와 재시도를 안내한다.
 - 구조를 고른 까닭: 카드 배치와 근거 확인을 먼저 수행하고, 자료가 모두 확인된 경우에만 맞춤형 해석을 제공하기 위해서다.
 - 기존 참고 그림: [에이전트 그래프 구조도](docs/agent_graph.png). 그림의 '연동은 별도 구현'이라는 안내는 작성 당시 기준이다.
