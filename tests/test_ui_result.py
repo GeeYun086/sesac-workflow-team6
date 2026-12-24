@@ -9,7 +9,7 @@ from openai import APIConnectionError, APITimeoutError, AuthenticationError
 from streamlit.testing.v1 import AppTest
 
 from tarot_backend.tarot_graph import create_tarot_graph
-from tarot_backend.tarot_models import QuestionClassification, TarotReading, read_prompt
+from tarot_backend.tarot_models import AdviceRevision, QuestionClassification, TarotReading, read_prompt
 from tarot_backend.tarot_state import create_initial_state
 
 APP_PATH = Path(__file__).resolve().parents[1] / "app.py"
@@ -86,15 +86,23 @@ class UiResultTests(unittest.TestCase):
                 model = MagicMock()
                 classifier = MagicMock()
                 reader = MagicMock()
+                advice_writer = MagicMock()
                 classifier.invoke.return_value = QuestionClassification(
                     question_type="in_scope"
                 )
                 reader.invoke.return_value = TarotReading(
                     past="과거 카드 해석", present="현재 카드 해석", future="미래 카드 해석", advice="종합 조언 내용"
                 )
-                model.with_structured_output.side_effect = lambda schema: (
-                    classifier if schema is QuestionClassification else reader
+                advice_writer.invoke.return_value = AdviceRevision(
+                    opening="생각이 많을 수 있어요.",
+                    action="지금 살펴볼 일 하나를 메모해 보세요.",
+                    closing="오늘은 그 정도면 충분해요.",
                 )
+                model.with_structured_output.side_effect = {
+                    QuestionClassification: classifier,
+                    TarotReading: reader,
+                    AdviceRevision: advice_writer,
+                }.__getitem__
                 with patch("tarot_backend.tarot_ui_bridge.create_upstage_model", return_value=model):
                     app = AppTest.from_file(str(APP_PATH), default_timeout=30).run()
                     next(button for button in app.button if button.key == widget_key).click().run()
@@ -114,12 +122,20 @@ class UiResultTests(unittest.TestCase):
                 self.assertIn("각 카드의 뜻과 상황 해석, 종합 조언", messages[0].content)
                 data = json.loads(messages[1].content)
                 self.assertEqual([doc["card_id"] for doc in data["documents"]], ["the-star", "the-moon", "the-sun"])
+                advice_data = json.loads(advice_writer.invoke.call_args.args[0][1].content)
+                self.assertEqual(advice_data["style"], Path(prompt_path).stem)
+                self.assertEqual(advice_data["present"], "현재 카드 해석")
                 self.assertEqual(
                     [item.value for item in app.subheader][-4:], ["과거", "현재", "미래", "종합 조언"]
                 )
                 self.assertEqual(
                     [item.value for item in app.text],
-                    ["과거 카드 해석", "현재 카드 해석", "미래 카드 해석", "종합 조언 내용"],
+                    [
+                        "과거 카드 해석",
+                        "현재 카드 해석",
+                        "미래 카드 해석",
+                        "생각이 많을 수 있어요.\n\n지금 살펴볼 일 하나를 메모해 보세요.\n\n오늘은 그 정도면 충분해요.",
+                    ],
                 )
 
     def test_out_of_scope_displays_guidance(self) -> None:
