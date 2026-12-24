@@ -49,6 +49,10 @@
 
 아래 구조도는 현재 메인 구현의 연결 상태를 나타낸다. 앱은 [Streamlit Community Cloud](https://sesac-workflow-team6-3nchaj8ef4vebmq27yqjtv.streamlit.app/)에 배포되어 있다. 열린 PR의 변경 사항은 메인에 머지되어 배포되기 전까지 배포 앱과 다를 수 있다.
 
+![피드백 저장을 포함한 전체 시스템 구조도](docs/system_architecture_feedback.png)
+
+그림은 주요 구성 요소와 피드백 저장 경로를 간략하게 표시한다. 상세 연결은 아래 구조도를 참고한다.
+
 ```mermaid
 flowchart LR
     U[사용자] --> UI[Streamlit 화면]
@@ -75,7 +79,7 @@ flowchart LR
 - 현재 모델에는 `prompts/classify_question.md`, `prompts/generate_reading.md`와 선택한 말투 파일을 전달한다. 기본 모델은 `solar-pro4`이며 환경 변수로 변경할 수 있다. `prompts/tarot_master_prompt_v3.md`는 별도 설계 문서로 현재 실행 경로에서 읽지 않는다.
 - 화면과 내부 페르소나 선택값, `AGENTS.md` 표는 노홍철로 일치한다. 이름 일치 변경은 PR #33, 말투 지침 보완은 PR #32로 메인에 반영됐으며 음성 기능은 아직 구현되지 않았다.
 - [시연 기록](check_log.md)에는 최초 실행과 말투 지침 보완 후 실행을 각각 기록한다. 두 실행은 카드 ID를 고정한 그래프 검증이며 6건 전체의 UI 시연은 아니다. 생성 결과의 말투·분량은 매번 달라질 수 있다.
-- 기존 참고 그림: [전체 시스템 구조도](docs/system_architecture.png)는 이전 설계 당시의 그림으로 피드백 저장과 현재 연결 상태가 반영되지 않았다. 최신 구조는 위 Mermaid 그림을 기준으로 한다.
+- 이전 설계 그림: [전체 시스템 구조도](docs/system_architecture.png)는 피드백 저장이 추가되기 전에 작성됐다.
 
 ## 7. 에이전트 그래프 설계
 
