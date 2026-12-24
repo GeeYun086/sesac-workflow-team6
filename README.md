@@ -68,18 +68,19 @@
 
 ### 리뷰로 고친 점
 
-- 정지윤 (`GeeYun086`): PR #21 리뷰에서 지적된 구형 벡터 적재 코드를 현재 정방향 카드 22장과 근거 문단을 확인하는 로컬 검증으로 바꾸고, 카드 재선택 안내에 `[도구]` 표시를 추가했습니다. PR #24 리뷰를 확인해 카드 자료의 정방향 여부를 검증 함수에서 명시적으로 검사하고, 역방향 또는 방향 정보가 없는 카드의 검증 실패 테스트를 추가했습니다.
+**담당** 정지윤 (`GeeYun086`)
 
-`GeeYun086`은 [리뷰용 PR #44](https://github.com/GeeYun086/sesac-workflow-team6/pull/44)에서 받은 의견 네 가지를 다음과 같이 반영했습니다.
+| 리뷰 유형 | 리뷰 PR | 리뷰 의견 | 고친 점 | 반영 PR |
+|---|---|---|---|---|
+| AI 리뷰 | [#21](https://github.com/GeeYun086/sesac-workflow-team6/pull/21) | 기존 벡터 적재 코드가 현재 카드 조회 방식과 맞지 않았습니다. | 정방향 카드 22장과 근거 문단을 로컬 자료에서 검증하도록 바꿨습니다. | [#24](https://github.com/GeeYun086/sesac-workflow-team6/pull/24) |
+| AI 리뷰 | [#21](https://github.com/GeeYun086/sesac-workflow-team6/pull/21) | 카드 재선택 안내에 도구 사용 표시가 빠졌습니다. | 재선택 안내에 `[도구]` 표시를 추가했습니다. | [#24](https://github.com/GeeYun086/sesac-workflow-team6/pull/24) |
+| AI 리뷰 | [#24](https://github.com/GeeYun086/sesac-workflow-team6/pull/24) | 카드 방향을 명시적으로 확인하지 않았습니다. | 정방향인지 검사하고, 역방향이거나 방향 정보가 없으면 검증에 실패하는 테스트를 추가했습니다. | [#24](https://github.com/GeeYun086/sesac-workflow-team6/pull/24) |
+| 동료 리뷰 | [#44](https://github.com/GeeYun086/sesac-workflow-team6/pull/44) | `render()`가 길어 화면 흐름을 파악하기 어려웠습니다. | 상담 실행과 결과 재사용, 오류 안내, 결과 표시, 처리 정보, 버튼 동작을 함수별로 분리하고 카드 재선택 초기화 코드를 통합했습니다. | [#46](https://github.com/GeeYun086/sesac-workflow-team6/pull/46) |
+| 동료 리뷰 | [#44](https://github.com/GeeYun086/sesac-workflow-team6/pull/44) | API 오류 안내만으로는 원인을 구분하기 어려웠습니다. | 시간 초과와 연결 실패는 각각 재시도를, 인증 실패는 관리자 문의를 안내합니다. 모의 예외로 안내 문구와 내부 오류 정보가 노출되지 않는지 확인했습니다. | [#46](https://github.com/GeeYun086/sesac-workflow-team6/pull/46) |
+| 동료 리뷰 | [#44](https://github.com/GeeYun086/sesac-workflow-team6/pull/44) | 같은 원문 페이지에서 카드별 근거를 찾기 어려웠습니다. | 각 카드 아래 **해설 근거 보기**에 모델에 전달한 한국어 요약과 문단 번호, 원문 링크를 구분해 표시했습니다. 카드 선택 순서와 근거가 일치하는지 확인했습니다. | [#46](https://github.com/GeeYun086/sesac-workflow-team6/pull/46) |
+| 동료 리뷰 | [#44](https://github.com/GeeYun086/sesac-workflow-team6/pull/44) | 로컬 Streamlit 설정에 담긴 API 키와 DB 주소가 커밋될 수 있었습니다. | `.gitignore`에 `.streamlit/secrets.toml`을 추가하고 `git check-ignore`로 `.env`와 함께 제외되는지 확인했습니다. | [#47](https://github.com/GeeYun086/sesac-workflow-team6/pull/47) |
 
-| 리뷰 의견 | 고친 점 | 반영 PR |
-|---|---|---|
-| 결과 화면의 `render()`가 길어 흐름을 파악하기 어려웠습니다. | 상담 실행과 결과 재사용, 오류 안내, 결과 표시, 처리 정보, 하단 버튼을 함수별로 분리했습니다. 카드 재선택 시 중복되던 초기화 코드도 한 곳에 모았습니다. | [#46](https://github.com/GeeYun086/sesac-workflow-team6/pull/46) |
-| API 오류가 발생하면 원인에 관계없이 같은 안내가 나왔습니다. | 응답 시간 초과와 서버 연결 실패를 구분해 재시도를 안내하고, 인증 실패 시에는 관리자에게 문의하도록 안내했습니다. 내부 오류 내용은 화면에 노출하지 않습니다. | [#46](https://github.com/GeeYun086/sesac-workflow-team6/pull/46) |
-| 카드별 링크가 같은 원문 페이지로 연결돼 해석의 근거를 찾기 어려웠습니다. | 과거·현재·미래 각 카드 아래에 **해설 근거 보기**를 추가했습니다. 모델에 전달한 한국어 요약과 문단 번호를 원문 링크와 구분해 표시하고, 하단 처리 정보에는 카드 배치와 실행 경로를 남겼습니다. | [#46](https://github.com/GeeYun086/sesac-workflow-team6/pull/46) |
-| 로컬 Streamlit 설정 파일에 담긴 API 키와 DB 주소가 실수로 커밋될 수 있었습니다. | `.gitignore`에 `.streamlit/secrets.toml`을 추가하고 `git check-ignore`로 기존 `.env`와 함께 제외되는지 확인했습니다. | [#47](https://github.com/GeeYun086/sesac-workflow-team6/pull/47) |
-
-결과 화면 수정 후 전체 테스트 69개가 통과했습니다. API 오류는 모의 예외로 검증했고, 카드별 근거가 선택 순서에 맞게 표시되는지도 확인했습니다.
+결과 화면 수정 후 전체 테스트 69개가 통과했습니다.
 
 ### 핵심 개념
 1. 질문 하나가 처음부터 답까지 지나는 노드를 핵심 기능마다 적으면? 다음 노드는 무엇이 정하나?
