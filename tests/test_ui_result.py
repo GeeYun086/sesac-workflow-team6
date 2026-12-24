@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import MagicMock, patch
 
+from openai import APIConnectionError, APITimeoutError, AuthenticationError
 from streamlit.testing.v1 import AppTest
 
 from tarot_backend.tarot_graph import create_tarot_graph
@@ -57,6 +58,21 @@ class UiResultTests(unittest.TestCase):
         self.assertIn("theemeraldtablet.com", text)
         self.assertIn("build_spread", text)
         self.assertIn("get_card_context", text)
+
+    def test_card_evidence_matches_reading_order(self) -> None:
+        """각 해설에 사용된 요약과 원문을 선택 순서대로 한 번씩 표시합니다."""
+        result = graph_result()
+        with patch("tarot_ui.screens.result.run_ui_consultation", return_value=result):
+            app = create_result_app().run()
+        self.assertFalse(app.exception)
+        self.assertEqual([item.label for item in app.expander], ["해설 근거 보기"] * 3 + ["처리 정보"])
+        for index, doc in enumerate(result["documents"]):
+            content = "\n".join(item.value for item in app.expander[index].markdown)
+            for paragraph in doc["paragraphs"]:
+                self.assertIn(f"한국어 요약 · [문단 {paragraph['number']}]", content)
+                self.assertIn(paragraph["text"], content)
+            self.assertIn(f"]({doc['source_url']})", content)
+        self.assertNotIn("[문단", "\n".join(item.value for item in app.expander[3].markdown))
 
     def test_selected_persona_reaches_full_card_reading(self) -> None:
         """화면의 세 모드가 각 말투 지침과 카드 근거를 함께 모델에 전달합니다."""
@@ -115,6 +131,7 @@ class UiResultTests(unittest.TestCase):
         self.assertIn("확인하지 못했습니다", text)
         self.assertIn("handle_out_of_scope", text)
         self.assertNotIn("[문단 18]", text)
+        self.assertEqual([item.label for item in app.expander], ["처리 정보"])
 
     def test_model_text_cannot_change_fixed_sections(self) -> None:
         """모델이 제목 모양을 반환해도 정해진 구역과 글자 형식을 유지합니다."""
@@ -168,6 +185,22 @@ class UiResultTests(unittest.TestCase):
         self.assertEqual(app.session_state["selected_cards"], [])
         with self.assertRaises(KeyError):
             app.session_state["consultation_key"]
+
+    def test_api_error_guidance(self) -> None:
+        """인증 실패와 시간 초과, 연결 실패를 구분하고 내부 오류는 숨깁니다."""
+        request = MagicMock()
+        response = MagicMock(status_code=401, request=request)
+        for error, guidance in (
+            (APITimeoutError(request), "응답 시간"),
+            (AuthenticationError("민감한 오류 내용", response=response, body=None), "관리자에게 문의"),
+            (APIConnectionError(message="민감한 오류 내용", request=request), "서버에 연결"),
+        ):
+            with self.subTest(error=type(error).__name__):
+                with patch("tarot_ui.screens.result.run_ui_consultation", side_effect=error):
+                    app = create_result_app().run()
+                self.assertFalse(app.exception)
+                self.assertIn(guidance, app.error[0].value)
+                self.assertNotIn("민감한 오류 내용", app.error[0].value)
 
     def test_failure_can_be_retried_without_exposing_error(self) -> None:
         """연결 오류의 상세 내용은 숨기고 명시적으로 재시도할 수 있습니다."""

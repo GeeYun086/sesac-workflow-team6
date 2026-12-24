@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import streamlit as st
+from openai import APIConnectionError, APITimeoutError, AuthenticationError
 from tarot_ui.deck import card_image, shuffle_deck
 from tarot_ui.state import navigate, reset
 from tarot_backend.feedback_store import save_feedback
@@ -18,12 +19,18 @@ def render_reading(result: dict) -> None:
         unsafe_allow_html=True,
     )
     reading = result["reading"]
-    for position, key, card in zip(
-        ("과거", "현재", "미래"), ("past", "present", "future"), result["card_spread"], strict=True
+    for position, key, card, doc in zip(
+        ("과거", "현재", "미래"), ("past", "present", "future"),
+        result["card_spread"], result["documents"], strict=True,
     ):
         st.subheader(position)
         st.markdown(f"**{card['name_ko']} (정방향)**")
         st.text(reading[key])
+        with st.expander("해설 근거 보기"):
+            for paragraph in doc["paragraphs"]:
+                st.markdown(f"**한국어 요약 · [문단 {paragraph['number']}]**")
+                st.markdown(paragraph["text"])
+            st.markdown(f"**원문** · [The Pictorial Key to the Tarot]({doc['source_url']})")
     st.divider()
     st.subheader("종합 조언")
     st.text(reading["advice"])
@@ -147,13 +154,8 @@ def clear_consultation() -> None:
     st.session_state.pop("feedback_submitted", None)
 
 
-def render() -> None:
-    """선택한 카드에 대한 상담 결과와 실행 경로를 표시합니다."""
-    if len(st.session_state.selected_cards) != 3:
-        navigate("cards")
-    st.markdown('<p class="eyebrow">✦ STEP 03 / 03</p>', unsafe_allow_html=True)
-    st.title("당신을 위한 달빛의 메시지")
-    st.caption("선택한 순서대로 펼쳐진 세 장의 카드입니다.")
+def run_consultation() -> None:
+    """입력이 달라진 경우에만 상담을 실행하고 결과나 오류를 세션에 보관합니다."""
     persona = st.session_state.get("persona", GENERAL_PERSONA)
     category = st.session_state.category
     question = st.session_state.question
@@ -176,22 +178,37 @@ def render() -> None:
                 )
         except CardSelectionError:
             st.session_state.consultation_error = "카드를 확인하고 서로 다른 카드 세 장을 다시 선택해 주세요."
+        except (APITimeoutError, TimeoutError):
+            st.session_state.consultation_error = "상담 응답 시간이 길어지고 있어요. 잠시 후 다시 시도해 주세요."
+        except AuthenticationError:
+            st.session_state.consultation_error = "상담 서비스 인증에 문제가 발생했어요. 관리자에게 문의해 주세요."
+        except (APIConnectionError, ConnectionError):
+            st.session_state.consultation_error = "상담 서버에 연결할 수 없어요. 잠시 후 다시 시도해 주세요."
         except Exception:
-            st.session_state.consultation_error = "상담 결과를 불러오지 못했습니다. 설정과 연결 상태를 확인하고 다시 시도해 주세요."
+            st.session_state.consultation_error = "상담 결과를 불러오지 못했어요. 잠시 후 다시 시도해 주세요."
 
-    if st.session_state.consultation_error:
-        st.error(st.session_state.consultation_error)
-        if st.button("다시 시도하기"):
-            clear_consultation()
-            st.rerun()
-        if st.button("카드 다시 선택하기"):
-            clear_consultation()
-            st.session_state.selected_cards = []
-            st.session_state.deck = shuffle_deck()
-            navigate("cards")
-        return
 
-    result = st.session_state.consultation_result
+def redraw_cards() -> None:
+    """질문을 유지하고 카드를 다시 섞어 선택 화면으로 이동합니다."""
+    clear_consultation()
+    st.session_state.selected_cards = []
+    st.session_state.deck = shuffle_deck()
+    navigate("cards")
+
+
+def render_error(message: str) -> None:
+    """상담 오류와 재시도 및 카드 재선택 버튼을 표시합니다."""
+    st.error(message)
+    if st.button("다시 시도하기"):
+        clear_consultation()
+        st.rerun()
+    if st.button("카드 다시 선택하기"):
+        redraw_cards()
+
+
+def render_result(result: dict) -> None:
+    """선택한 카드와 상담 해석 또는 안내문을 표시합니다."""
+    selected_cards = st.session_state.selected_cards
     with st.container(key="result_cards"):
         columns = st.columns(3, gap="small")
         for column, card in zip(columns, selected_cards, strict=True):
@@ -202,27 +219,26 @@ def render() -> None:
         render_reading(result)
     else:
         st.markdown(result["answer"])
+
+
+def render_process_info(result: dict) -> None:
+    """카드 배치와 실행 경로를 접어서 표시합니다."""
     with st.expander("처리 정보"):
         if result.get("reading"):
             st.markdown("**[도구] 카드 배치**  \n" + "  \n".join(
                 f"{card['position']}: {card['name_ko']} (정방향)"
                 for card in result.get("card_spread", [])
             ))
-            st.markdown("**근거**  \n" + "  \n".join(
-                f"{doc['name_ko']}: "
-                + ", ".join(f"[문단 {paragraph['number']}]" for paragraph in doc["paragraphs"])
-                + f" · {doc['source_url']}"
-                for doc in result.get("documents", [])
-            ))
         st.write("지난 노드: " + (" → ".join(result["visited"]) or "없음"))
         st.write("호출한 도구: " + (", ".join(result["used_tools"]) or "없음"))
+
+
+def render_actions() -> None:
+    """상담 후 카드 재선택, 처음으로 이동, 피드백 제출 버튼을 표시합니다."""
     left, middle, right = st.columns(3)
     with left:
         if st.button("다시 뽑기", type="primary", use_container_width=True):
-            clear_consultation()
-            st.session_state.selected_cards = []
-            st.session_state.deck = shuffle_deck()
-            navigate("cards")
+            redraw_cards()
     with middle:
         if st.button("처음으로", use_container_width=True):
             clear_consultation()
@@ -231,3 +247,21 @@ def render() -> None:
     with right:
         if st.button("피드백 남기기", use_container_width=True):
             show_feedback()
+
+
+def render() -> None:
+    """선택한 카드에 대한 상담 결과와 실행 경로를 표시합니다."""
+    if len(st.session_state.selected_cards) != 3:
+        navigate("cards")
+    st.markdown('<p class="eyebrow">✦ STEP 03 / 03</p>', unsafe_allow_html=True)
+    st.title("당신을 위한 달빛의 메시지")
+    st.caption("선택한 순서대로 펼쳐진 세 장의 카드입니다.")
+    run_consultation()
+    if st.session_state.consultation_error:
+        render_error(st.session_state.consultation_error)
+        return
+
+    result = st.session_state.consultation_result
+    render_result(result)
+    render_process_info(result)
+    render_actions()
